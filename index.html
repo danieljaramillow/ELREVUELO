@@ -202,6 +202,84 @@ body.presentando .global-search-fab{display:none !important;}
   @page{size:letter landscape;margin:0;}
   body.presentando{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 }
+/* =================== TARJETA INDIVIDUAL DOBLE CARA (carta vertical) =================== */
+.tar-overlay{position:fixed;inset:0;z-index:200;background:#6b5a4b;overflow:auto;display:none;}
+.tar-overlay.open{display:block;}
+body.tarjeteando .global-search-fab{display:none !important;}
+.tar-wrap{padding:18px 10px 40px;overflow:hidden;}
+.tar-scaler{transform-origin:top left;width:215.9mm;margin:0 auto;}
+.tar-side-lbl{width:215.9mm;margin:0 auto 6px;color:#f1e8d6;font-size:12px;letter-spacing:.08em;text-transform:uppercase;}
+.tar-sheet{width:215.9mm;height:279.4mm;margin:0 auto 22px;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);box-sizing:border-box;
+  padding:11mm 12.7mm 10mm;display:flex;flex-direction:column;color:#1f1b18;font-family:var(--sans);font-size:9pt;overflow:hidden;position:relative;}
+.tar-sheet *{box-sizing:border-box;}
+.tar-brand{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.2pt solid #890016;padding-bottom:5pt;}
+.tar-crd{font-weight:700;font-size:7.5pt;letter-spacing:1.6pt;color:#890016;text-transform:uppercase;display:flex;align-items:center;gap:2mm;}
+.tar-crd svg{width:4mm;height:4.2mm;}
+.tar-brand h1{font-family:var(--serif);margin:2pt 0 0;font-size:21pt;font-weight:600;line-height:1.05;color:#1f1b18;}
+.tar-brand .tag{text-align:right;font-size:7.5pt;color:#6b645d;line-height:1.35;}
+.tar-sec{font-weight:700;font-size:7.5pt;letter-spacing:1.3pt;text-transform:uppercase;color:#890016;margin:7pt 0 3pt;display:flex;align-items:center;gap:6pt;}
+.tar-sec::after{content:'';flex:1;border-bottom:.6pt solid #d9cfc6;}
+.tar-lbl{font-size:6.8pt;color:#6b645d;text-transform:uppercase;letter-spacing:.5pt;display:block;margin-bottom:1pt;}
+.tar-fill{display:inline-block;border-bottom:.6pt solid #9c938b;height:11pt;vertical-align:bottom;}
+.tar-v{font-weight:600;}
+.tar-id{display:grid;grid-template-columns:28% 15% 10% 47%;}
+.tar-id > div{padding:3pt 8pt 4pt 0;}
+table.tar-par{width:100%;border-collapse:collapse;margin-top:4pt;}
+table.tar-par td{padding:4pt 6pt;border:.6pt solid #e3dad1;vertical-align:top;}
+table.tar-par td.role{width:17mm;font-weight:700;font-size:7pt;letter-spacing:.8pt;color:#fff;text-transform:uppercase;vertical-align:middle;text-align:center;}
+table.tar-par .nm{font-family:var(--serif);font-weight:600;font-size:10.5pt;}
+.tar-pedhead{display:grid;grid-template-columns:22% 24% 26% 28%;font-size:6.5pt;color:#8a8580;text-transform:uppercase;letter-spacing:.6pt;padding:0 0 2pt 2pt;}
+.tar-ped{display:grid;grid-template-columns:22% 24% 26% 28%;grid-template-rows:repeat(16,6.27mm);column-gap:3pt;row-gap:1.5pt;margin-right:-6pt;width:calc(100% - 6pt);}
+.tar-ped .c{display:flex;flex-direction:column;justify-content:center;padding:.5pt 4pt;border-left:2.2pt solid #3d4a5c;background:#f6f3ef;line-height:1.12;overflow:hidden;min-height:0;}
+.tar-ped .c.d{border-left-color:#890016;}
+.tar-ped .g1{font-family:var(--serif);font-weight:600;font-size:9.6pt;}
+.tar-ped .g2{font-family:var(--serif);font-weight:600;font-size:8.4pt;}
+.tar-ped .g3{font-size:7.6pt;font-weight:600;}
+.tar-ped .g4{font-size:6.9pt;}
+.tar-ped .c.rep{background:#f3e3e6;}
+.tar-ped .c.rep > span:first-child::before{content:'● ';color:#890016;font-size:5.5pt;vertical-align:1pt;}
+.tar-ped .c.unk{color:#a39b93;font-style:italic;background:#faf8f6;}
+.tar-ped .rg{display:block;font-family:var(--sans);font-weight:400;font-size:6.3pt;color:#6b645d;}
+.tar-legend{font-size:6.5pt;color:#6b645d;margin-top:3pt;}
+.tar-legend i{display:inline-block;width:7pt;height:7pt;vertical-align:-1pt;margin:0 3pt 0 8pt;}
+.tar-legend i:first-child{margin-left:0;}
+.tar-fbox{display:flex;gap:12pt;align-items:stretch;}
+.tar-fnum{width:37mm;flex:none;background:#890016;color:#fff;padding:6pt 8pt;text-align:center;}
+.tar-fnum .n{font-family:var(--serif);font-weight:600;font-size:24pt;line-height:1.05;}
+.tar-fnum .t{font-size:6.6pt;letter-spacing:.8pt;text-transform:uppercase;opacity:.85;}
+.tar-fdet{flex:1;font-size:7.6pt;min-width:0;}
+.tar-scale{position:relative;height:8pt;margin:4pt 0 13pt;background:linear-gradient(90deg,#efe8e1,#d9b8bf 50%,#a64d5e);}
+.tar-scale .tk{position:absolute;top:-1.5pt;height:11pt;border-left:.7pt solid #1f1b18;}
+.tar-scale .tk span{position:absolute;top:11.5pt;left:-14pt;width:28pt;text-align:center;font-size:5.8pt;color:#6b645d;}
+.tar-scale .mk{position:absolute;top:-4pt;width:0;height:0;border-left:4.5pt solid transparent;border-right:4.5pt solid transparent;border-top:6pt solid #1f1b18;margin-left:-4.5pt;}
+table.tar-desc{width:100%;border-collapse:collapse;}
+table.tar-desc td{border:.6pt solid #d9cfc6;padding:3pt 5pt;vertical-align:top;height:11mm;}
+.tar-backhead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.2pt solid #890016;padding-bottom:4pt;}
+.tar-backhead h2{font-family:var(--serif);margin:0;font-size:15pt;font-weight:600;}
+.tar-backhead .m{font-size:7.5pt;color:#6b645d;text-align:right;}
+table.tar-t{width:100%;border-collapse:collapse;table-layout:fixed;}
+table.tar-t th{font-weight:700;font-size:6.6pt;text-transform:uppercase;letter-spacing:.6pt;color:#fff;background:#3a332e;padding:3pt 4pt;text-align:left;}
+table.tar-t td{border-bottom:.6pt solid #d9cfc6;padding:1.5pt 4pt;height:6.4mm;font-size:7.8pt;vertical-align:middle;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+table.tar-t tr:nth-child(even) td{background:#faf8f6;}
+table.tar-t td.nm{font-weight:600;}
+table.tar-t td.num{text-align:center;color:#8a8580;}
+.tar-sum{font-size:7.5pt;color:#4a443e;margin:4pt 0 0;}
+.tar-sum b{color:#890016;}
+.tar-notes{flex:1;min-height:20mm;border:.6pt solid #d9cfc6;padding:0 8pt;font-size:7.8pt;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(6.9mm - .6pt),#e3dad1 calc(6.9mm - .6pt),#e3dad1 6.9mm);}
+.tar-notes .pre{height:6.9mm;line-height:6.9mm;}
+.tar-pie{position:absolute;left:12.7mm;right:12.7mm;bottom:4.5mm;display:flex;justify-content:space-between;font-size:6.5pt;color:#8a8580;}
+@media print{
+  body.tarjeteando > *:not(#tarOverlay){display:none !important;}
+  body.tarjeteando #tarOverlay{position:static;display:block !important;background:none;overflow:visible;}
+  body.tarjeteando .pres-bar, body.tarjeteando .tar-side-lbl{display:none !important;}
+  body.tarjeteando .tar-wrap{padding:0;height:auto !important;overflow:visible !important;}
+  body.tarjeteando .tar-scaler{transform:none !important;margin:0;width:auto;}
+  html,body.tarjeteando{overflow:visible !important;height:auto !important;}
+  body.tarjeteando .tar-sheet{box-shadow:none;margin:0;height:279mm;break-after:page;page-break-after:always;}
+  body.tarjeteando .tar-sheet:last-child{break-after:auto;page-break-after:auto;}
+  body.tarjeteando{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
 /* ---------- Tabla inventario ---------- */
 table.reg{width:100%;border-collapse:collapse;font-size:13px;}
 table.reg thead th{
@@ -1107,6 +1185,14 @@ html.app body{padding-top:env(safe-area-inset-top,0px)}
     <div class="hint">En la ventana de impresión elija «Guardar como PDF». Tamaño carta horizontal.</div>
   </div>
   <div class="pres-sheet-wrap"><div class="pres-sheet" id="presSheet"></div></div>
+</div>
+<div class="pres-overlay tar-overlay" id="tarOverlay">
+  <div class="pres-bar">
+    <button class="btn" id="tarPdf">⬇ Exportar PDF</button>
+    <button class="btn ghost" id="tarCerrar">✕ Cerrar</button>
+    <div class="hint">En la ventana de impresión elija «Guardar como PDF» o su impresora. Carta vertical · 2 páginas · active «Doble cara – voltear por el borde largo».</div>
+  </div>
+  <div class="tar-wrap"><div class="tar-scaler" id="tarScaler"></div></div>
 </div>
 <button class="global-search-fab" id="globalSearchFab" title="Buscar animal (o presiona /)">🔍</button>
 <div class="global-search-overlay" id="globalSearchOverlay">
@@ -2704,6 +2790,221 @@ document.getElementById('presQuitarFoto').addEventListener('click', ()=>{ presFo
 window.addEventListener('resize', ()=>{ if(document.getElementById('presOverlay').classList.contains('open')) presAjustarEscala(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && document.getElementById('presOverlay').classList.contains('open')) cerrarPresentacion(); });
 
+
+// =====================================================================
+// TARJETA DE PRESENTACIÓN (carta vertical, doble cara: anverso + reverso)
+// =====================================================================
+let tarAnimal = null;
+function tarFill(w){ return `<span class="tar-fill" style="width:${w}"></span>`; }
+function tarVal(v, w){ return (v!=null && v!=='') ? `<span class="tar-v">${escHtml(v)}</span>` : tarFill(w||'100%'); }
+function tarPct(x){ return (x*100).toFixed(2).replace('.',',') + ' %'; }
+function tarFecha(f){
+  if(!f) return '';
+  const s = String(f).slice(0,10).split('-');
+  return s.length===3 ? `${s[2]}/${s[1]}/${s[0]}` : String(f);
+}
+
+function tarAnverso(a){
+  const gen = presPedigri(a.nombre);
+  const cuenta = new Map();
+  for(let g=1; g<=4; g++) gen[g].forEach(n=>{ const k=normKey(n); if(k) cuenta.set(k,(cuenta.get(k)||0)+1); });
+  const span = {1:8,2:4,3:2,4:1};
+  let celdas = '', conocidos = 0;
+  for(let g=1; g<=4; g++) gen[g].forEach((n,i)=>{
+    const cls = ['c','g'+g, i%2 ? 'd' : 's'];
+    let txt;
+    if(!n){ cls.push('unk'); txt = 'Sin registro'; }
+    else {
+      conocidos++;
+      if(cuenta.get(normKey(n))>1) cls.push('rep');
+      const an = getAnimal(n);
+      txt = `<span>${escHtml(n)}</span>` + (an && an.registro ? `<span class="rg">Reg. ${escHtml(an.registro)}</span>` : '');
+    }
+    celdas += `<div class="${cls.join(' ')}" style="grid-column:${g};grid-row:${i*span[g]+1} / span ${span[g]};">${txt}</div>`;
+  });
+  const hayRep = [...cuenta.values()].some(v=>v>1);
+  const tieneAmbos = !!(a.padre && a.madre);
+  const f = tieneAmbos ? inbreeding(a.nombre) : 0;
+  const fp = f*100;
+  const mk = Math.min(fp,15)/15*100;
+  const ticks = [[0,'0 %'],[3.125,'3,125 %'],[6.25,'6,25 %'],[12.5,'12,5 %']]
+    .map(([v,l])=>`<div class="tk" style="left:${(v/15*100).toFixed(2)}%"><span>${l}</span></div>`).join('');
+  let comunes = 'No se encontraron ancestros comunes entre padre y madre en la genealogía registrada.';
+  if(tieneAmbos && f>0){
+    const {rows} = commonAncestorContributions(a.padre, a.madre, 14);
+    if(rows.length) comunes = rows.slice(0,4).map(r=>`<b>${escHtml(r.name)}</b> (${(r.contrib/f*100).toFixed(0)} % del F)`).join(' · ');
+  }
+  const incompleto = conocidos < 30;
+  const ap = getAnimal(a.padre), am = getAnimal(a.madre);
+  const crInfo = (typeof crDB!=='undefined' ? crDB.crias : []).find(c=>normKey(c.nombre)===normKey(a.nombre));
+  const receptora = crInfo && crInfo.receptora ? crInfo.receptora : null;
+  const roleTd = (bg,t)=>`<td class="role" style="background:${bg}">${t}</td>`;
+  return `<div class="tar-sheet">
+    <div class="tar-brand">
+      <div><div class="tar-crd">${PRES_LOGO}<span>Criadero El Revuelo · Paso Fino Colombiano</span></div><h1>${escHtml(a.nombre)}</h1></div>
+      <div class="tag">Tarjeta de presentación</div>
+    </div>
+    <div class="tar-sec">Identificación</div>
+    <div class="tar-id">
+      <div><span class="tar-lbl">Fecha de nacimiento</span>${tarVal(a.fecha_nac?tarFecha(a.fecha_nac):'', '38mm')}</div>
+      <div><span class="tar-lbl">Sexo</span>${tarVal(a.sexo?sexoLabel(a.sexo):'', '18mm')}</div>
+      <div><span class="tar-lbl">Raza</span>${tarVal(a.raza ? String(a.raza).toUpperCase() : '', '10mm')}</div>
+      <div><span class="tar-lbl">Registro N°</span>${tarVal(a.registro, '70mm')}</div>
+    </div>
+    <table class="tar-par">
+      <tr>${roleTd('#3d4a5c','Padre')}<td><div class="nm">${escHtml(a.padre||'—')}</div></td><td style="width:64mm"><span class="tar-lbl">Registro N°</span>${tarVal(ap&&ap.registro, '56mm')}</td></tr>
+      <tr>${roleTd('#890016','Madre')}<td><div class="nm">${escHtml(a.madre||'—')}</div></td><td><span class="tar-lbl">Registro N°</span>${tarVal(am&&am.registro, '56mm')}</td></tr>
+      ${receptora ? `<tr>${roleTd('#8a8580','Receptora')}<td colspan="2"><span class="nm" style="font-size:9pt">${escHtml(receptora)}</span> <span style="font-size:7.5pt;color:#6b645d">— transferencia de embrión</span></td></tr>` : ''}
+    </table>
+    <div class="tar-sec">Pedigrí · 4 generaciones</div>
+    <div class="tar-pedhead"><div>Padres</div><div>Abuelos</div><div>Bisabuelos</div><div>Tatarabuelos</div></div>
+    <div class="tar-ped">${celdas}</div>
+    <div class="tar-legend"><i style="background:#3d4a5c"></i>Línea paterna (arriba de cada par)<i style="background:#890016"></i>Línea materna${hayRep?'<i style="background:#f3e3e6;border:.5pt solid #890016"></i>● Ancestro que se repite dentro de estas 4 generaciones':''}</div>
+    <div class="tar-sec">Coeficiente de consanguinidad</div>
+    <div class="tar-fbox">
+      <div class="tar-fnum"><div class="t">F de Wright</div><div class="n">${tieneAmbos?tarPct(f):'—'}</div><div class="t">${incompleto?'pedigrí incompleto':'genealogía completa'}</div></div>
+      <div class="tar-fdet">
+        <div class="tar-scale">${ticks}${tieneAmbos?`<div class="mk" style="left:${mk.toFixed(2)}%"></div>`:''}</div>
+        <div>Referencias: hijo de medios primos ≈ 3,125 % · de primos hermanos ≈ 6,25 % · de medios hermanos ≈ 12,5 %.</div>
+        <div style="margin-top:3pt"><span class="tar-lbl" style="display:inline">Ancestros comunes que más aportan al F:</span> ${comunes}</div>
+        ${incompleto?`<div style="margin-top:2pt;color:#890016">Solo ${conocidos} de 30 ancestros registrados en 4 generaciones: el F puede estar subestimado.</div>`:''}
+      </div>
+    </div>
+    <div class="tar-sec">Descripción del animal</div>
+    <table class="tar-desc">
+      <tr><td style="width:34%"><span class="tar-lbl">Color</span></td><td colspan="3"><span class="tar-lbl">Pintas, manchas y particularidades (cabeza, cuerpo, remolinos)</span></td></tr>
+      <tr><td><span class="tar-lbl">Mano izquierda</span></td><td style="width:22%"><span class="tar-lbl">Mano derecha</span></td><td style="width:22%"><span class="tar-lbl">Pata izquierda</span></td><td style="width:22%"><span class="tar-lbl">Pata derecha</span></td></tr>
+    </table>
+    <div class="tar-pie"><span>Criadero El Revuelo · Anverso — ${escHtml(a.nombre)}</span><span>Generado el ${tarFecha(new Date().toISOString())}</span></div>
+  </div>`;
+}
+
+function tarReverso(a){
+  const k = normKey(a.nombre);
+  const otroLbl = a.sexo==='H' ? 'Padre' : (a.sexo==='M' ? 'Madre' : 'Otro progenitor');
+  const crInfo = new Map((typeof crDB!=='undefined' ? crDB.crias : []).map(c=>[normKey(c.nombre), c]));
+  // Orden cronológico: de la primera cría a la más reciente; sin fecha al final.
+  let crias = criasDe(a.nombre).slice().sort((x,y)=>{
+    const fx = x.fecha_nac ? new Date(x.fecha_nac).getTime() : Infinity;
+    const fy = y.fecha_nac ? new Date(y.fecha_nac).getTime() : Infinity;
+    return fx===fy ? (x.nombre||'').localeCompare(y.nombre||'') : fx-fy;
+  });
+  const total = crias.length;
+  const MAXC = 14;
+  let omitidas = 0;
+  if(crias.length > MAXC){ omitidas = crias.length - MAXC; crias = crias.slice(-MAXC); }
+  const nFilas = Math.max(8, Math.min(MAXC, crias.length + 2));
+  let filas = '';
+  for(let i=0; i<nFilas; i++){
+    const c = crias[i];
+    if(!c){ filas += `<tr><td class="num">${omitidas+i+1}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`; continue; }
+    const otro = normKey(c.padre)===k ? c.madre : c.padre;
+    const fc = (c.padre && c.madre) ? inbreeding(c.nombre) : 0;
+    const obs = [];
+    const ci = crInfo.get(normKey(c.nombre));
+    if(ci && ci.receptora) obs.push('Receptora ' + ci.receptora);
+    if(c.estado==='INACTIVO') obs.push('Inactiva');
+    if(c.estado==='REFERENCIA') obs.push('Fuera del hato');
+    filas += `<tr><td class="num">${omitidas+i+1}</td><td class="nm">${escHtml(c.nombre)}</td><td>${tarFecha(c.fecha_nac)}</td>
+      <td>${c.sexo?sexoLabel(c.sexo):''}</td><td>${escHtml(otro||'')}</td><td>${fc?tarPct(fc):''}</td><td>${escHtml(obs.join(' · '))}</td></tr>`;
+  }
+  const todas = criasDe(a.nombre);
+  const nh = todas.filter(c=>c.sexo==='H').length, nm = todas.filter(c=>c.sexo==='M').length;
+  const conF = todas.filter(c=>c.fecha_nac).map(c=>c.fecha_nac).sort();
+  const resumen = total
+    ? `Total crías registradas: <b>${total}</b> · Hembras <b>${nh}</b> · Machos <b>${nm}</b>` +
+      (conF.length ? ` · Primera: ${tarFecha(conF[0])} · Última: ${tarFecha(conF[conF.length-1])}` : '') +
+      (omitidas ? ` · Se muestran las ${MAXC} más recientes; el resto está en la ficha.` : '')
+    : 'Sin crías registradas a la fecha.';
+
+  // Servicios del Programa de Cruces (todo lo que pasó de hipotético)
+  const sv = (typeof crDB!=='undefined' ? crDB.cruces : [])
+    .filter(c=>!['HIPOTETICO','ARCHIVADO'].includes(c.estado) && (normKey(c.madre)===k || normKey(c.padre)===k))
+    .sort((x,y)=>String(x.fechaServicio||'').localeCompare(String(y.fechaServicio||'')));
+  const nServ = nFilas > 8 ? Math.max(6, 11 - (nFilas-8)) : 11;
+  const svMostrar = sv.slice(-nServ);
+  let sfilas = '';
+  for(let i=0; i<nServ; i++){
+    const c = svMostrar[i];
+    if(!c){ sfilas += '<tr><td></td><td></td><td></td><td></td><td></td></tr>'; continue; }
+    const con = normKey(c.madre)===k ? c.padre : c.madre;
+    const det = `Con ${con}` + (c.fechaPartoEstimada && ['SERVICIO','GESTANTE'].includes(c.estado) ? ` · parto est. ${tarFecha(c.fechaPartoEstimada)}` : '')
+      + (c.cria && c.cria.nombre ? ` · cría: ${c.cria.nombre}` : '') + (c.resultado && c.resultado.motivo ? ` · ${c.resultado.motivo}` : '');
+    let res = (CR_ESTADOS[c.estado]||{}).label || c.estado;
+    if(c.estado==='GESTANTE' && c.fechaConfirmacion) res += ' (' + tarFecha(c.fechaConfirmacion) + ')';
+    sfilas += `<tr><td>${tarFecha(c.fechaServicio)}</td><td class="nm">Servicio</td><td>${escHtml(det)}</td><td>${escHtml(res)}</td><td></td></tr>`;
+  }
+  const pre = a.comentario ? `<div class="pre">Comentario registrado: ${escHtml(a.comentario)}</div>` : '';
+  return `<div class="tar-sheet">
+    <div class="tar-backhead">
+      <div><div class="tar-crd">Seguimiento de producción</div><h2>${escHtml(a.nombre)}</h2></div>
+      <div class="m">${sexoLabel(a.sexo)} · Nac. ${a.fecha_nac?tarFecha(a.fecha_nac):'s/f'}<br>${escHtml(a.padre||'—')} × ${escHtml(a.madre||'—')}</div>
+    </div>
+    <div class="tar-sec">Historial de producción · crías</div>
+    <table class="tar-t">
+      <colgroup><col style="width:4%"><col style="width:27%"><col style="width:11%"><col style="width:8%"><col style="width:24%"><col style="width:8%"><col style="width:18%"></colgroup>
+      <tr><th>#</th><th>Nombre de la cría</th><th>F. nac.</th><th>Sexo</th><th>${otroLbl}</th><th>F</th><th>Observación</th></tr>
+      ${filas}
+    </table>
+    <div class="tar-sum">${resumen}</div>
+    <div class="tar-sec">Resumen de servicios y tratamientos</div>
+    <table class="tar-t">
+      <colgroup><col style="width:12%"><col style="width:16%"><col style="width:44%"><col style="width:16%"><col style="width:12%"></colgroup>
+      <tr><th>Fecha</th><th>Tipo</th><th>Detalle (reproductor, palpación, producto, dosis)</th><th>Resultado</th><th>Resp.</th></tr>
+      ${sfilas}
+    </table>
+    <div class="tar-sum" style="color:#8a8580">Tipo: Servicio (monta / IA / TE) · Palpación · Vacuna · Desparasitación · Herraje · Tratamiento veterinario</div>
+    <div class="tar-sec">Notas y observaciones</div>
+    <div class="tar-notes">${pre}</div>
+    <div class="tar-pie"><span>Criadero El Revuelo · Reverso — ${escHtml(a.nombre)}</span><span>Generado el ${tarFecha(new Date().toISOString())}</span></div>
+  </div>`;
+}
+
+function renderTarjeta(name){
+  const a = getAnimal(name); if(!a) return;
+  tarAnimal = a.nombre;
+  document.getElementById('tarScaler').innerHTML =
+    '<div class="tar-side-lbl">Anverso</div>' + tarAnverso(a) + '<div class="tar-side-lbl">Reverso</div>' + tarReverso(a);
+}
+function tarAjustarEscala(){
+  const s = document.getElementById('tarScaler');
+  s.style.transform=''; s.style.marginLeft=''; s.parentElement.style.height='';
+  const disp = s.parentElement.clientWidth - 20;
+  const k = Math.min(1, disp / s.offsetWidth);
+  if(k<1){ s.style.transform = `scale(${k})`; s.style.marginLeft='0'; s.parentElement.style.height = (s.offsetHeight*k + 40)+'px'; }
+}
+function tarPageStyle(on){
+  // La página de presentación usa carta horizontal; la tarjeta, carta vertical.
+  let st = document.getElementById('tarPageStyle');
+  if(on && !st){ st = document.createElement('style'); st.id='tarPageStyle'; st.textContent='@media print{@page{size:letter portrait;margin:0;}}'; document.head.appendChild(st); }
+  if(!on && st) st.remove();
+}
+function abrirTarjeta(name){
+  document.getElementById('tarOverlay').classList.add('open');
+  document.body.classList.add('tarjeteando');
+  document.body.style.overflow = 'hidden';
+  tarPageStyle(true);
+  renderTarjeta(name);
+  tarAjustarEscala();
+  document.getElementById('tarOverlay').scrollTop = 0;
+}
+window.abrirTarjeta = abrirTarjeta;
+function cerrarTarjeta(){
+  document.getElementById('tarOverlay').classList.remove('open');
+  document.body.classList.remove('tarjeteando');
+  document.body.style.overflow = '';
+  tarPageStyle(false);
+}
+document.getElementById('tarCerrar').addEventListener('click', cerrarTarjeta);
+document.getElementById('tarPdf').addEventListener('click', ()=>{
+  const t = document.title;
+  document.title = 'Tarjeta de presentacion - ' + (tarAnimal||'');
+  const s = document.getElementById('tarScaler'); s.style.transform=''; s.style.marginLeft=''; s.parentElement.style.height='';
+  setTimeout(()=>{ window.print(); document.title = t; tarAjustarEscala(); }, 50);
+});
+window.addEventListener('resize', ()=>{ if(document.getElementById('tarOverlay').classList.contains('open')) tarAjustarEscala(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && document.getElementById('tarOverlay').classList.contains('open')) cerrarTarjeta(); });
+
 let fichaTreeDepth = 6;
 
 function renderFicha(name){
@@ -2756,7 +3057,7 @@ function renderFicha(name){
       return `<div class="info-grid">${fields.map(f=>`<div class="info-cell"><div class="l">${f.label}</div><div class="v">${f.value}</div></div>`).join('')}</div>`;
     })()}
 
-    <div style="margin:-8px 0 8px;"><button class="btn" onclick="abrirPresentacion('${a.nombre.replace(/'/g,"\\'")}')">📄 Página de presentación · exportar PDF</button></div>
+    <div style="margin:-8px 0 8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" onclick="abrirPresentacion('${a.nombre.replace(/'/g,"\\'")}')">📄 Página de presentación · exportar PDF</button><button class="btn" onclick="abrirTarjeta('${a.nombre.replace(/'/g,"\\'")}')">🪪 Tarjeta de presentación · PDF doble cara</button></div>
 
     ${criasSectionHtml(a)}
 
@@ -2782,6 +3083,7 @@ function renderFicha(name){
 
     <div class="btn-row">
       <button class="btn" onclick="abrirPresentacion('${a.nombre.replace(/'/g,"\\'")}')">📄 Página de presentación (PDF)</button>
+      <button class="btn" onclick="abrirTarjeta('${a.nombre.replace(/'/g,"\\'")}')">🪪 Tarjeta de presentación (PDF doble cara)</button>
       <button class="btn ghost" onclick="window.print()">Imprimir ficha completa</button>
       <button class="btn ghost" onclick="document.getElementById('simSireSearch').value='${a.nombre.replace(/'/g,"\\'")}'; document.querySelector('.tab-btn[data-view=simulador]').click(); pickSim('sire','${a.nombre.replace(/'/g,"\\'")}');">Usar como padre en simulador</button>
       <button class="btn ghost" onclick="document.getElementById('simDamSearch').value='${a.nombre.replace(/'/g,"\\'")}'; document.querySelector('.tab-btn[data-view=simulador]').click(); pickSim('dam','${a.nombre.replace(/'/g,"\\'")}');">Usar como madre en simulador</button>
