@@ -361,6 +361,26 @@ table.reg tbody tr:hover{background:var(--crema-2);}
 .ped-ov-body .tree-wrap{max-height:none;height:68vh;touch-action:none;}
 .ped-ov-body .tree-depth-control{gap:10px 16px;}
 .ped-ov-body .tree-depth-control .pill{cursor:pointer;}
+.ped-stage{position:relative;}
+.ped-fab{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;z-index:5;}
+.ped-fab button{width:46px;height:46px;border-radius:50%;border:2px solid var(--oro-2);background:var(--cuero-900);color:var(--oro-2);
+  font-size:24px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);}
+.ped-fab button.txt{font-size:11px;letter-spacing:.3px;}
+.ped-res{margin-top:26px;}
+.ped-res h4{font-family:var(--serif);font-size:17px;color:var(--cuero-900);margin:22px 0 8px;font-weight:400;}
+.ped-res .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
+.ped-res .card{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:10px 12px;}
+.ped-res .card .n{font-family:var(--serif);font-size:24px;color:var(--cuero-900);line-height:1.1;}
+.ped-res .card .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--cuero-700);margin-top:3px;}
+.ped-res .fila{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--linea);font-size:12.5px;}
+.ped-res .fila .nm{flex:1;min-width:0;font-weight:600;color:var(--cuero-900);}
+.ped-res .fila .nm small{display:block;font-weight:500;color:var(--cuero-700);font-size:11px;margin-top:1px;}
+.ped-res .fila .v{font-weight:700;color:var(--cuero-900);white-space:nowrap;text-align:right;}
+.ped-res .bar{height:6px;border-radius:3px;background:var(--linea);margin-top:4px;overflow:hidden;}
+.ped-res .bar i{display:block;height:100%;background:var(--oro-2);}
+.ped-res .dots span{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;vertical-align:0;}
+.ped-res .txt{font-size:12.5px;color:var(--cuero-800);line-height:1.5;}
+.ped-res .conclu{background:var(--crema-2, #efe4cf);border-left:4px solid var(--oro-2);border-radius:8px;padding:10px 12px;margin-top:10px;}
 .tnode.lc{background:color-mix(in srgb, var(--lc) var(--tono), #fffaf0);border-left:4px solid var(--lc);}
 .tnode.lc.repeated{border-top-color:var(--rc);border-right-color:var(--rc);border-bottom-color:var(--rc);}
 @media print{.ped-overlay{display:none!important;}}
@@ -1644,7 +1664,7 @@ function genStepperHtml(fnName, depth){
 // escalado, para que la barra de scroll siga correspondiendo a lo que
 // realmente se ve.
 // ---------------------------------------------------------------------
-const TREE_ZOOM_MIN = 0.25, TREE_ZOOM_MAX = 3;
+const TREE_ZOOM_MIN = 0.2, TREE_ZOOM_MAX = 4;
 const treeZoomState = {};
 
 function clampZoom(z){ return Math.min(TREE_ZOOM_MAX, Math.max(TREE_ZOOM_MIN, z)); }
@@ -1757,7 +1777,7 @@ function bindTreeViewer(containerId){
     }
     if(e.button !== 0) return;
     if(e.target.closest('a,button,input,.tnode[data-nav]')) return;
-    arr = {x:e.clientX, y:e.clientY, sl:wrap.scrollLeft, st:wrap.scrollTop, movido:false};
+    arr = {x:e.clientX, y:e.clientY, sl:wrap.scrollLeft, st:wrap.scrollTop, movido:false, nodo:e.target.closest('.tnode')};
     wrap.classList.add('dragging');
     try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
   });
@@ -1780,6 +1800,17 @@ function bindTreeViewer(containerId){
     dedos.delete(e.pointerId);
     if(dedos.size < 2) pellizco = null;
     if(!arr) return;
+    // Toque sin arrastrar sobre un caballo: acercarse a ese caballo.
+    if(e.type === 'pointerup' && !arr.movido && arr.nodo && wrap.dataset.tapZoom){
+      const r = wrap.getBoundingClientRect(), rn = arr.nodo.getBoundingClientRect();
+      const z = treeZoomState[containerId] || 1;
+      const destino = z < 0.9 ? 1.2 : Math.min(TREE_ZOOM_MAX, z * 1.6);
+      const cx = rn.left + rn.width/2 - r.left, cy = rn.top + rn.height/2 - r.top;
+      zoomTreeAt(containerId, destino, cx, cy);
+      // y centrar el caballo tocado
+      wrap.scrollLeft += cx - wrap.clientWidth/2;
+      wrap.scrollTop  += cy - wrap.clientHeight/2;
+    }
     arr = null;
     wrap.classList.remove('dragging');
     try{ wrap.releasePointerCapture(e.pointerId); }catch(err){}
@@ -1787,6 +1818,7 @@ function bindTreeViewer(containerId){
   wrap.addEventListener('pointerup', soltar);
   wrap.addEventListener('pointercancel', soltar);
   wrap.addEventListener('dblclick', e=>{
+    if(wrap.dataset.tapZoom && e.target.closest('.tnode')) return;
     const r = wrap.getBoundingClientRect();
     adjustTreeZoomAtPoint(containerId, 1.35, e.clientX - r.left, e.clientY - r.top);
   });
@@ -2892,12 +2924,124 @@ function renderPedAnalisis(){
     ? `<div class="ped4-legend">${['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre}</span>`).join('')}<span>· el borde y la insignia ×N de color marcan los ancestros repetidos (mismo color = mismo ancestro)</span></div>`
     : '';
   legendFor(document.getElementById('fichaLegend'), repeatedMap, colorMap);
+  document.getElementById('fichaTree').dataset.tapZoom = '1';
+  renderPedResumen(name, repeatedMap, colorMap);
   requestAnimationFrame(()=>{
     if(pedAjustarAlAbrir){ pedAjustarAlAbrir = false; verArbolCompleto('fichaTree'); }
     else centrarRaizArbol('fichaTree');
   });
 }
 let pedAjustarAlAbrir = false;
+
+// Cuántos hijos tiene registrados cada reproductor en toda la base
+// (hato + pedigrí de referencia): una señal de cuánto se ha usado y
+// cuánto ha pesado en la cría.
+let _hijosIdx = null;
+function hijosRegistrados(){
+  if(_hijosIdx) return _hijosIdx;
+  _hijosIdx = new Map();
+  const vistos = new Set();
+  const add = r=>{
+    const k = normKey(r.nombre); if(!k || vistos.has(k)) return; vistos.add(k);
+    [r.padre, r.madre].forEach(pm=>{ const kp = pm ? normKey(pm) : null; if(kp) _hijosIdx.set(kp, (_hijosIdx.get(kp)||0)+1); });
+  };
+  BY_NAME.forEach(add); PEDIGREE_INDEX.forEach(add);
+  return _hijosIdx;
+}
+
+// Recorre el pedigrí y, por cada ancestro, guarda en qué generaciones
+// aparece y por cuál de las 4 líneas de sangre (abuelos) entra.
+function apariciones(name, maxGen){
+  const m = new Map();
+  (function rec(n, g, lin){
+    if(!n || g > maxGen) return;
+    if(g > 0){
+      const k = normKey(n);
+      if(!m.has(k)) m.set(k, {nombre:n, gens:[], lineas:new Set()});
+      const o = m.get(k); o.gens.push(g); if(lin && lin.length===2) o.lineas.add(lin);
+    }
+    const {padre, madre} = getParents(n);
+    rec(padre, g+1, g===0 ? 'P' : (g===1 ? lin+'P' : lin));
+    rec(madre, g+1, g===0 ? 'M' : (g===1 ? lin+'M' : lin));
+  })(name, 0, null);
+  return m;
+}
+
+function renderPedResumen(name, repeatedMap, colorMap){
+  const el = document.getElementById('pedResumen');
+  if(!el) return;
+  const a = getAnimal(name) || getRefEntry(name) || {nombre:name};
+  const ap = apariciones(name, REPEAT_DETECTION_DEPTH);
+  const sangre = allBloodFractions(name, REPEAT_DETECTION_DEPTH);
+  const f = (a.padre && a.madre) ? inbreeding(name) : null;
+  const hijos = hijosRegistrados();
+  const notacion = o => { const g=[...o.gens].sort((x,y)=>x-y); return g.length>6 ? g.slice(0,6).join('×')+'… ('+g.length+' veces)' : g.join('×'); };
+  const dots = o => ['PP','PM','MP','MM'].filter(l=>o.lineas.has(l)).map(l=>`<span title="${LINEAS_SANGRE[l].nombre}" style="background:${LINEAS_SANGRE[l].c}"></span>`).join('');
+  const reps = [...ap.entries()].filter(([,o])=>o.gens.length>1);
+  const cerca = reps.filter(([,o])=>Math.min(...o.gens) <= CLOSE_GEN_THRESHOLD);
+  const ambos = reps.filter(([,o])=> o.gens.length && [...o.lineas].some(l=>l[0]==='P') && [...o.lineas].some(l=>l[0]==='M'));
+  const cm = (a.padre && a.madre) ? criticalMassForIndividual(name, 4, 8) : [];
+
+  // 1. Repetición
+  const topRep = reps.slice().sort((x,y)=> y[1].gens.length - x[1].gens.length || (sangre.get(y[0])||0) - (sangre.get(x[0])||0)).slice(0,8);
+  // 2. Influencia: ancestros de la generación 3 en adelante con más % de sangre
+  //    (padres y abuelos aportan siempre 50% y 25% fijos, así que no dicen nada).
+  const influ = [...ap.entries()].filter(([,o])=> Math.min(...o.gens) >= 3)
+    .map(([k,o])=>({k, o, s: sangre.get(k)||0, nominal: Math.pow(0.5, Math.min(...o.gens))}))
+    .filter(x=> x.o.gens.length > 1 || Math.min(...x.o.gens) >= 4)
+    .sort((x,y)=> y.s - x.s).slice(0,10);
+  const maxS = influ.length ? influ[0].s : 1;
+  // Peso por línea: de cada línea de abuelo, qué ancestro concentra más sangre.
+  const porLinea = ['PP','PM','MP','MM'].map(l=>{
+    const cand = [...ap.entries()].filter(([,o])=> o.lineas.has(l) && Math.min(...o.gens) >= 3)
+      .map(([k,o])=>({k,o,s:sangre.get(k)||0})).sort((x,y)=>y.s-x.s)[0];
+    return {l, cand};
+  });
+  // 3. Sobresalientes: masa crítica + reproductores con más hijos + calificados
+  const repro = [...ap.entries()].map(([k,o])=>({k,o,h:hijos.get(k)||0})).filter(x=>x.h>=3)
+    .sort((x,y)=> y.h - x.h).slice(0,8);
+  const calif = [...ap.entries()].map(([k,o])=>({k,o,c:(getAnimal(o.nombre)||{}).calif_final})).filter(x=>x.c!=null)
+    .sort((x,y)=>y.c-x.c).slice(0,6);
+
+  const fila = (nm, sub, v, extra='') => `<div class="fila"><div class="nm">${nm}${sub?`<small>${sub}</small>`:''}${extra}</div><div class="v">${v}</div></div>`;
+
+  // Conclusión en palabras
+  const conclu = [];
+  if(f!=null) conclu.push(`F de <b>${pct(f)}</b>${f >= 0.0625 ? ' (alto: cuidado con más cierres cercanos)' : f >= 0.03125 ? ' (moderado)' : ' (bajo)'}.`);
+  if(cerca.length) conclu.push(`<b>${cerca.length}</b> ${cerca.length===1?'ancestro se repite':'ancestros se repiten'} dentro de las 3 primeras generaciones (consanguinidad cercana): ${cerca.slice(0,3).map(([,o])=>escHtml(o.nombre)+' ('+notacion(o)+')').join(', ')}.`);
+  else conclu.push('Ninguna repetición dentro de las 3 primeras generaciones.');
+  if(influ.length && influ[0].s > influ[0].nominal*1.01) conclu.push(`La sangre que más pesa es <b>${escHtml(influ[0].o.nombre)}</b> con ${pct(influ[0].s)} (${notacion(influ[0].o)}).`);
+  if(cm.length) conclu.push(`Masa crítica (Tesio) en <b>${cm.length}</b> ${cm.length===1?'ancestro':'ancestros'}, encabezados por <b>${escHtml(cm[0].name)}</b>.`);
+  else if(a.padre && a.madre) conclu.push('Sin masa crítica: ningún ancestro se repite por padre y madre desde la generación 4.');
+
+  el.innerHTML = `<div class="ped-res">
+    <div class="section-label">Resumen del pedigrí</div>
+    <div class="txt conclu">${conclu.join(' ')}</div>
+
+    <h4>1 · Repetición</h4>
+    <div class="cards">
+      <div class="card"><div class="n">${reps.length}</div><div class="l">Ancestros repetidos</div></div>
+      <div class="card"><div class="n" style="color:${cerca.length?'#a13d2e':'inherit'}">${cerca.length}</div><div class="l">Cercanos (gen 1–3)</div></div>
+      <div class="card"><div class="n">${ambos.length}</div><div class="l">Por padre y madre</div></div>
+      <div class="card"><div class="n">${f!=null?pct(f):'—'}</div><div class="l">Consanguinidad F</div></div>
+    </div>
+    ${topRep.length ? `<div style="margin-top:8px;">${topRep.map(([k,o])=>fila(escHtml(o.nombre), `Generaciones ${notacion(o)}`, `×${o.gens.length}`, `<div class="dots" style="margin-top:3px;">${dots(o)}</div>`)).join('')}</div>` : '<p class="txt">No hay ancestros repetidos.</p>'}
+
+    <h4>2 · Líneas de sangre con mayor influencia</h4>
+    <p class="txt" style="margin-top:-2px;">% de sangre que el caballo recibe de cada ancestro, sumando todas sus apariciones. No se listan padres, abuelos ni bisabuelos que aparecen una sola vez (su aporte es fijo: 50%, 25%, 12,5%). Los puntos de color dicen por qué línea entra.</p>
+    ${influ.map(x=>`<div class="fila"><div class="nm">${escHtml(x.o.nombre)}<small>${notacion(x.o)}${x.s > x.nominal*1.01 ? ' · reforzado por repetición' : ''}</small><div class="bar"><i style="width:${(x.s/maxS*100).toFixed(0)}%"></i></div><div class="dots" style="margin-top:4px;">${dots(x.o)}</div></div><div class="v">${pct(x.s)}</div></div>`).join('')}
+    <div style="margin-top:12px;">
+      ${porLinea.map(({l,cand})=>`<div class="fila"><div class="nm"><span class="dots"><span style="background:${LINEAS_SANGRE[l].c}"></span></span>${LINEAS_SANGRE[l].nombre}<small>${cand ? 'Sangre dominante: '+escHtml(cand.o.nombre) : 'Sin pedigrí registrado'}</small></div><div class="v">${cand?pct(cand.s):'—'}</div></div>`).join('')}
+    </div>
+
+    <h4>3 · Animales sobresalientes en el pedigrí</h4>
+    <p class="txt" style="margin-top:-2px;"><b>Masa crítica (Tesio):</b> ancestros repetidos por padre Y madre desde la generación 4.</p>
+    ${cm.length ? cm.slice(0,8).map(r=>fila(escHtml(r.name), `Gen. ${r.genPadre} por el padre · gen. ${r.genMadre} por la madre`, pct(r.dosis))).join('') : '<p class="txt">Ninguno en este pedigrí.</p>'}
+    <p class="txt" style="margin-top:14px;"><b>Reproductores más usados:</b> ancestros con más hijos registrados en tu base.</p>
+    ${repro.length ? repro.map(x=>fila(escHtml(x.o.nombre), `Generaciones ${notacion(x.o)} · ${pct(sangre.get(x.k)||0)} de sangre`, `${x.h} hijos`)).join('') : '<p class="txt">Sin datos suficientes.</p>'}
+    ${calif.length ? `<p class="txt" style="margin-top:14px;"><b>Con calificación en el criadero:</b></p>${calif.map(x=>fila(escHtml(x.o.nombre), `Generaciones ${notacion(x.o)}`, nota(x.c))).join('')}` : ''}
+  </div>`;
+}
 // Ajusta el árbol para que quepa completo (ancho y alto) en el visor.
 function verArbolCompleto(containerId){
   const wrap = document.getElementById(containerId);
@@ -3006,10 +3150,19 @@ function renderFicha(name){
       </div>
       <div class="ped-ov-body">
         <div class="tree-depth-control" id="pedOvControls"></div>
-        <div class="tree-wrap" id="fichaTree"></div>
-        <div class="zoom-hint">Pellizca o usa la rueda para acercar · arrastra para moverte · doble clic para acercar · teclas + − 0 · Esc para cerrar</div>
+        <div class="ped-stage">
+          <div class="tree-wrap" id="fichaTree"></div>
+          <div class="ped-fab">
+            <button onclick="adjustTreeZoomAtPoint('fichaTree',1.5)" title="Acercar">+</button>
+            <button onclick="adjustTreeZoomAtPoint('fichaTree',1/1.5)" title="Alejar">−</button>
+            <button class="txt" onclick="verArbolCompleto('fichaTree')" title="Ver todo el árbol">Todo</button>
+          </div>
+        </div>
+        <div class="zoom-hint">Toca un caballo para acercarte a él · pellizca con dos dedos · arrastra para moverte · botones + − a la derecha · «Todo» vuelve a ver el árbol completo</div>
         <div id="pedOvLineas"></div>
+        <button class="btn ghost" style="margin-top:12px;" onclick="document.getElementById('pedResumen').scrollIntoView({behavior:'smooth'})">📋 Ir al resumen del pedigrí ↓</button>
         <div id="fichaLegend"></div>
+        <div id="pedResumen"></div>
       </div>
     </div>
 
