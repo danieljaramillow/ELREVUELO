@@ -315,6 +315,56 @@ table.reg tbody tr:hover{background:var(--crema-2);}
 .zoom-hint{font-size:10.5px;color:var(--cuero-700);margin-top:5px;font-style:italic;}
 @media print{.tree-wrap{max-height:none;overflow:visible;cursor:auto;}.tree-hud{display:none!important;}}
 
+/* ---------- Pedigrí compacto (4 generaciones, cabe en el celular) ---------- */
+.ped4{display:grid;grid-template-columns:1fr 1fr 1fr 1.05fr;grid-template-rows:repeat(16,minmax(30px,auto));
+  column-gap:14px;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:12px 10px 12px 8px;}
+.ped4-cell{position:relative;display:flex;align-items:center;min-width:0;padding:2px 0;}
+.ped4-box{width:100%;box-sizing:border-box;border-radius:6px;border:1px solid transparent;border-left:4px solid var(--lc);
+  background:color-mix(in srgb, var(--lc) var(--tono), #fffaf0);padding:4px 6px;font-size:11px;line-height:1.2;
+  font-weight:600;color:var(--cuero-900);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;position:relative;}
+.ped4-cell.g1 .ped4-box{font-size:12.5px;padding:7px 8px;font-weight:700;}
+.ped4-cell.g2 .ped4-box{font-size:11.5px;padding:5px 7px;}
+.ped4-cell.g4 .ped4-box{font-size:10px;padding:3px 5px;font-weight:600;}
+.ped4-box .rol{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lc);margin-bottom:2px;}
+.ped4-box.unk{background:transparent;border:1px dashed var(--linea);border-left:4px dashed var(--linea);color:#a89a80;font-style:italic;font-weight:500;}
+.ped4-box .rmark{float:right;margin:-1px -2px 0 4px;font-size:9px;font-weight:800;color:#fff;background:var(--cuero-900);border-radius:6px;padding:0 4px;line-height:1.45;font-style:normal;}
+.ped4-box .rmark.close{background:#a13d2e;}
+/* conectores */
+.ped4-cell:not(.g1)::before{content:"";position:absolute;left:-7px;top:50%;width:7px;border-top:1.5px solid var(--linea);}
+.ped4-cell:not(.g4)::after{content:"";position:absolute;right:-7px;top:50%;width:7px;border-top:1.5px solid var(--linea);}
+.ped4-cell.top:not(.g1) > .vl{position:absolute;left:-7px;top:50%;bottom:0;border-left:1.5px solid var(--linea);}
+.ped4-cell.bot:not(.g1) > .vl{position:absolute;left:-7px;top:0;bottom:50%;border-left:1.5px solid var(--linea);}
+.ped4-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:11.5px;color:var(--cuero-700);align-items:center;}
+.ped4-legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;}
+.ped4-resumen{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;
+  padding:10px 12px;background:var(--crema);border:1px solid var(--linea);border-radius:var(--radio);font-size:12.5px;color:var(--cuero-800);}
+.ped4-resumen .btn{white-space:nowrap;}
+@media (max-width:560px){
+  .ped4{column-gap:10px;padding:10px 6px 10px 4px;grid-template-rows:repeat(16,minmax(28px,auto));}
+  .ped4-cell:not(.g1)::before{left:-5px;width:5px;} .ped4-cell:not(.g4)::after{right:-5px;width:5px;}
+  .ped4-cell.top:not(.g1) > .vl,.ped4-cell.bot:not(.g1) > .vl{left:-5px;}
+  .ped4-box{font-size:10px;padding:3px 4px;border-left-width:3px;}
+  .ped4-cell.g1 .ped4-box{font-size:11px;padding:5px 5px;}
+  .ped4-cell.g2 .ped4-box{font-size:10.5px;padding:4px 5px;}
+  .ped4-cell.g4 .ped4-box{font-size:9px;padding:2px 4px;}
+  .ped4-box .rol{font-size:8px;}
+}
+
+/* ---------- Análisis de pedigrí (pantalla completa) ---------- */
+.ped-overlay{position:fixed;inset:0;z-index:9000;background:var(--crema);display:none;flex-direction:column;}
+.ped-overlay.open{display:flex;}
+.ped-ov-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--cuero-900);color:var(--oro-2);flex:none;}
+.ped-ov-bar .t{flex:1;min-width:0;font-family:var(--serif);font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ped-ov-bar .t small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:#c9b48c;}
+.ped-ov-bar button{background:var(--oro-2);color:var(--cuero-900);border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;}
+.ped-ov-body{flex:1;overflow:auto;padding:12px 14px 30px;-webkit-overflow-scrolling:touch;}
+.ped-ov-body .tree-wrap{max-height:none;height:68vh;touch-action:none;}
+.ped-ov-body .tree-depth-control{gap:10px 16px;}
+.ped-ov-body .tree-depth-control .pill{cursor:pointer;}
+.tnode.lc{background:color-mix(in srgb, var(--lc) var(--tono), #fffaf0);border-left:4px solid var(--lc);}
+.tnode.lc.repeated{border-top-color:var(--rc);border-right-color:var(--rc);border-bottom-color:var(--rc);}
+@media print{.ped-overlay{display:none!important;}}
+
 .legend-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--cuero-700);align-items:center;}
 .legend-list{display:flex;flex-direction:column;gap:2px;}
 .legend-list-item{
@@ -1483,7 +1533,26 @@ function assignRepeatedColors(repeatedMap){
   return colorMap;
 }
 
-function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf){
+// ---- Líneas de sangre: cada uno de los 4 abuelos abre una línea y todo
+// lo que hay detrás de él conserva el mismo tono (más claro mientras más
+// lejos). Línea paterna en tonos cálidos, materna en tonos fríos.
+const LINEAS_SANGRE = {
+  P:  {c:'#6f4a2d', nombre:'Padre'},
+  M:  {c:'#34525e', nombre:'Madre'},
+  PP: {c:'#b07a2a', nombre:'Línea del abuelo paterno'},
+  PM: {c:'#a1452f', nombre:'Línea de la abuela paterna'},
+  MP: {c:'#4f7a3a', nombre:'Línea del abuelo materno'},
+  MM: {c:'#3f6a9a', nombre:'Línea de la abuela materna'},
+};
+function lineaHija(linea, esMadre){
+  if(!linea) return esMadre ? 'M' : 'P';
+  if(linea.length === 1) return linea + (esMadre ? 'M' : 'P');
+  return linea; // de la generación 3 en adelante se hereda la línea del abuelo
+}
+function tonoLinea(depth){ return ({1:'32%',2:'27%',3:'20%',4:'15%',5:'12%'})[depth] || '10%'; }
+let fichaTreeColorMode = 'linea'; // 'linea' | 'repetidos'
+
+function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf, linea, mode){
   const dispName = displayName(name) || '— desconocido —';
   const known = !!getRefEntry(name);
   const k = name ? normKey(name) : null;
@@ -1501,7 +1570,18 @@ function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf){
   const nodeEl = document.createElement('div');
   nodeEl.className = cls;
 
-  if(isRepeated && !isSelf){
+  const porLinea = mode === 'linea' && linea && !isSelf && known;
+  if(porLinea){
+    nodeEl.classList.add('lc');
+    nodeEl.style.setProperty('--lc', LINEAS_SANGRE[linea].c);
+    nodeEl.style.setProperty('--tono', tonoLinea(depth));
+    if(isRepeated){
+      nodeEl.style.setProperty('--rc', colorMap.get(k));
+      nodeEl.title = `${LINEAS_SANGRE[linea].nombre} · se repite ${rep.count} veces en todo el pedigrí disponible · la más cercana es en la generación ${rep.minGen}${isClose ? ' — consanguinidad cercana' : ''}`;
+    } else {
+      nodeEl.title = LINEAS_SANGRE[linea].nombre;
+    }
+  } else if(isRepeated && !isSelf){
     const color = colorMap.get(k);
     nodeEl.style.background = color + '26';
     nodeEl.style.borderColor = color;
@@ -1524,8 +1604,9 @@ function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf){
     if(padre || madre){
       const childrenEl = document.createElement('div');
       childrenEl.className = 'tree-children';
-      childrenEl.appendChild(buildTreeNode(padre, depth+1, maxDepth, repeatedMap, colorMap, false));
-      childrenEl.appendChild(buildTreeNode(madre, depth+1, maxDepth, repeatedMap, colorMap, false));
+      const conLinea = !isSelf || mode === 'linea';
+      childrenEl.appendChild(buildTreeNode(padre, depth+1, maxDepth, repeatedMap, colorMap, false, conLinea ? lineaHija(isSelf?null:linea, false) : null, mode));
+      childrenEl.appendChild(buildTreeNode(madre, depth+1, maxDepth, repeatedMap, colorMap, false, conLinea ? lineaHija(isSelf?null:linea, true) : null, mode));
       wrap.appendChild(childrenEl);
     }
   }
@@ -1538,7 +1619,7 @@ function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf){
 let currentFichaAnimal = null;
 function adjustFichaGen(delta){
   fichaTreeDepth = Math.min(9, Math.max(2, fichaTreeDepth + delta));
-  if(currentFichaAnimal) renderFicha(currentFichaAnimal);
+  if(currentFichaAnimal){ pedAjustarAlAbrir = true; renderPedAnalisis(); }
 }
 function adjustSimGen(delta){
   simTreeDepth = Math.min(9, Math.max(2, simTreeDepth + delta));
@@ -1660,7 +1741,20 @@ function bindTreeViewer(containerId){
   }, {passive:false});
 
   let arr = null;
+  // Pellizco con dos dedos (celular): acerca/aleja anclado entre los dedos.
+  const dedos = new Map();
+  let pellizco = null;
+  const distDedos = ()=>{ const [a,b] = [...dedos.values()]; return Math.hypot(a.x-b.x, a.y-b.y) || 1; };
   wrap.addEventListener('pointerdown', e=>{
+    if(e.pointerType === 'touch'){
+      dedos.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if(dedos.size === 2){
+        arr = null; wrap.classList.remove('dragging');
+        pellizco = {d0: distDedos(), z0: treeZoomState[containerId] || 1};
+        try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
+        return;
+      }
+    }
     if(e.button !== 0) return;
     if(e.target.closest('a,button,input,.tnode[data-nav]')) return;
     arr = {x:e.clientX, y:e.clientY, sl:wrap.scrollLeft, st:wrap.scrollTop, movido:false};
@@ -1668,6 +1762,13 @@ function bindTreeViewer(containerId){
     try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
   });
   wrap.addEventListener('pointermove', e=>{
+    if(dedos.has(e.pointerId)) dedos.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pellizco && dedos.size === 2){
+      const [a,b] = [...dedos.values()];
+      const r = wrap.getBoundingClientRect();
+      zoomTreeAt(containerId, pellizco.z0 * distDedos() / pellizco.d0, (a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top);
+      return;
+    }
     if(!arr) return;
     const dx = e.clientX - arr.x, dy = e.clientY - arr.y;
     if(!arr.movido && Math.abs(dx) + Math.abs(dy) < 4) return;
@@ -1676,6 +1777,8 @@ function bindTreeViewer(containerId){
     wrap.scrollTop  = arr.st - dy;
   });
   const soltar = e=>{
+    dedos.delete(e.pointerId);
+    if(dedos.size < 2) pellizco = null;
     if(!arr) return;
     arr = null;
     wrap.classList.remove('dragging');
@@ -1696,6 +1799,7 @@ function adjustTreeZoomAtPoint(containerId, factor, cx, cy){
 document.addEventListener('keydown', e=>{
   const fs = document.querySelector('.tree-wrap.fullscreen');
   if(e.key === 'Escape' && fs){ toggleTreeFullscreen(fs.id); return; }
+  if(e.key === 'Escape' && fichaPedOpen){ cerrarPedAnalisis(); return; }
   if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
   const destino = fs || document.querySelector('.view.active .tree-wrap');
   if(!destino) return;
@@ -1704,7 +1808,7 @@ document.addEventListener('keydown', e=>{
   else if(e.key === '0'){ e.preventDefault(); resetTreeZoom(destino.id); }
 });
 
-function zoomScaleControlsHtml(containerId){
+function zoomScaleControlsHtml(containerId, conAmpliar=true){
   return `<div class="zoom-controls">
     <span class="zoom-group-label">Zoom:</span>
     <button class="zoom-btn" onclick="adjustTreeZoom('${containerId}',-0.15)" title="Alejar (tecla −)">−</button>
@@ -1714,7 +1818,7 @@ function zoomScaleControlsHtml(containerId){
     <button class="zoom-btn" onclick="adjustTreeZoom('${containerId}',0.15)" title="Acercar (tecla +)">+</button>
     <span class="zoom-label" id="${containerId}-zoomPct">100%</span>
     <button class="zoom-btn zoom-reset" onclick="fitTreeZoom('${containerId}')" title="Ajustar todo el árbol al ancho">Ajustar</button>
-    <button class="zoom-btn zoom-reset" onclick="toggleTreeFullscreen('${containerId}')" title="Pantalla completa (Esc para salir)">Ampliar</button>
+    ${conAmpliar ? `<button class="zoom-btn zoom-reset" onclick="toggleTreeFullscreen('${containerId}')" title="Pantalla completa (Esc para salir)">Ampliar</button>` : ''}
     <button class="zoom-btn zoom-reset" onclick="resetTreeZoom('${containerId}')" title="Volver al 100% (tecla 0)">100%</button>
   </div>`;
 }
@@ -1733,7 +1837,7 @@ function treeHudHtml(containerId){
   </div>`;
 }
 
-function renderTree(container, rootName, maxDepth=6){
+function renderTree(container, rootName, maxDepth=6, mode='repetidos'){
   container.innerHTML = '';
   // Detección de repetidos SIEMPRE hasta REPEAT_DETECTION_DEPTH, sin
   // importar cuántas generaciones se estén dibujando (maxDepth) — así un
@@ -1748,7 +1852,7 @@ function renderTree(container, rootName, maxDepth=6){
   inner.className = 'tree-zoom-content';
   inner.id = container.id + '-zoomContent';
   inner.style.transform = `scale(${treeZoomState[container.id]||1})`;
-  const treeEl = buildTreeNode(rootName, 0, maxDepth, repeatedMap, colorMap, true);
+  const treeEl = buildTreeNode(rootName, 0, maxDepth, repeatedMap, colorMap, true, null, mode);
   inner.appendChild(treeEl);
   sizer.appendChild(inner);
   container.appendChild(sizer);
@@ -2705,6 +2809,138 @@ window.addEventListener('resize', ()=>{ if(document.getElementById('presOverlay'
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' && document.getElementById('presOverlay').classList.contains('open')) cerrarPresentacion(); });
 
 let fichaTreeDepth = 6;
+let fichaPedOpen = false;
+
+// Pedigrí compacto de 4 generaciones para la ficha: una grilla de 16 filas
+// que cabe en la pantalla del celular sin zoom. Cada línea de sangre (los
+// 4 abuelos) conserva su propio tono hacia atrás.
+function renderPed4(name){
+  const el = document.getElementById('fichaPed4');
+  if(!el) return;
+  const gen = presPedigri(name);
+  // líneas por posición: generación g, índice i
+  const lineaDe = (g,i)=> g===1 ? (i===0?'P':'M') : ['PP','PM','MP','MM'][Math.floor(i / Math.pow(2,g-2))];
+  // repetidos dentro de estas 4 generaciones
+  const apar = new Map();
+  for(let g=1; g<=4; g++) gen[g].forEach(n=>{
+    const k = n ? normKey(n) : null; if(!k) return;
+    if(!apar.has(k)) apar.set(k,{nombre:n, gens:[]});
+    apar.get(k).gens.push(g);
+  });
+  const reps4 = [...apar.values()].filter(r=>r.gens.length>1);
+  const repSet = new Map(reps4.map(r=>[normKey(r.nombre), r]));
+  const span = {1:8, 2:4, 3:2, 4:1};
+  const roles = ['Padre','Madre'];
+  let cells = '';
+  for(let g=1; g<=4; g++){
+    gen[g].forEach((n,i)=>{
+      const row = i*span[g]+1;
+      const lin = LINEAS_SANGRE[lineaDe(g,i)];
+      const k = n ? normKey(n) : null;
+      const r = k ? repSet.get(k) : null;
+      const cerca = r && Math.min(...r.gens) <= CLOSE_GEN_THRESHOLD;
+      const rol = g===1 ? `<span class="rol">${roles[i]}</span>` : '';
+      const mark = r ? `<span class="rmark${cerca?' close':''}" title="Aparece ${r.gens.length} veces en estas 4 generaciones (${r.gens.join('×')})">×${r.gens.length}</span>` : '';
+      const box = n
+        ? `<div class="ped4-box" style="--lc:${lin.c};--tono:${tonoLinea(g)};" title="${escHtml(lin.nombre)}">${mark}${rol}${escHtml(displayName(n)||n)}</div>`
+        : `<div class="ped4-box unk">${rol}Sin registro</div>`;
+      cells += `<div class="ped4-cell g${g} ${i%2===0?'top':'bot'}" style="grid-column:${g};grid-row:${row} / span ${span[g]};"><span class="vl"></span>${box}</div>`;
+    });
+  }
+  const repTotal = findRepeatedAncestors(name, REPEAT_DETECTION_DEPTH).size;
+  const leyenda = ['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre.replace('Línea del ','').replace('Línea de la ','')}</span>`).join('');
+  const txt4 = reps4.length
+    ? `<b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones`
+    : 'Sin ancestros repetidos en estas 4 generaciones';
+  el.innerHTML = `<div class="ped4">${cells}</div>
+    <div class="ped4-legend"><span style="font-weight:700;">Líneas de sangre:</span>${leyenda}<span>· <b style="color:var(--cuero-900)">×N</b> = se repite</span></div>
+    <div class="ped4-resumen">
+      <span>${txt4} · <b>${repTotal}</b> en todo el pedigrí</span>
+      <button class="btn" onclick="abrirPedAnalisis()">🔎 Abrir análisis de pedigrí</button>
+    </div>`;
+}
+
+function renderPedAnalisis(){
+  const name = currentFichaAnimal;
+  const ctr = document.getElementById('pedOvControls');
+  if(!name || !ctr || !fichaPedOpen) return;
+  const d = fichaTreeDepth;
+  ctr.innerHTML = `
+    <div class="zoom-controls">
+      <span class="zoom-group-label">Generaciones:</span>
+      <button class="zoom-btn" onclick="adjustFichaGen(-1)" title="Menos generaciones">−</button>
+      <span class="zoom-label">${d}</span>
+      <button class="zoom-btn" onclick="adjustFichaGen(1)" title="Más generaciones">+</button>
+    </div>
+    <div class="zoom-controls">
+      <span class="zoom-group-label">Color:</span>
+      <span class="pill ${fichaTreeColorMode==='linea'?'on':''}" data-mode="linea">Líneas de sangre</span>
+      <span class="pill ${fichaTreeColorMode==='repetidos'?'on':''}" data-mode="repetidos">Repetidos</span>
+    </div>
+    <div class="zoom-controls">
+      <span class="zoom-group-label">Zoom:</span>
+      <button class="zoom-btn" onclick="adjustTreeZoom('fichaTree',-0.15)">−</button>
+      <span class="zoom-label" id="fichaTree-zoomPct">100%</span>
+      <button class="zoom-btn" onclick="adjustTreeZoom('fichaTree',0.15)">+</button>
+      <button class="zoom-btn zoom-reset" onclick="verArbolCompleto('fichaTree')">Ver todo</button>
+      <button class="zoom-btn zoom-reset" onclick="resetTreeZoom('fichaTree');centrarRaizArbol('fichaTree')">100%</button>
+    </div>`;
+  ctr.querySelectorAll('.pill[data-mode]').forEach(p=> p.addEventListener('click', ()=>{ fichaTreeColorMode = p.dataset.mode; renderPedAnalisis(); }));
+  const repeatedMap = renderTree(document.getElementById('fichaTree'), name, d, fichaTreeColorMode);
+  const colorMap = assignRepeatedColors(repeatedMap);
+  document.getElementById('pedOvLineas').innerHTML = fichaTreeColorMode==='linea'
+    ? `<div class="ped4-legend">${['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre}</span>`).join('')}<span>· el borde y la insignia ×N de color marcan los ancestros repetidos (mismo color = mismo ancestro)</span></div>`
+    : '';
+  legendFor(document.getElementById('fichaLegend'), repeatedMap, colorMap);
+  requestAnimationFrame(()=>{
+    if(pedAjustarAlAbrir){ pedAjustarAlAbrir = false; verArbolCompleto('fichaTree'); }
+    else centrarRaizArbol('fichaTree');
+  });
+}
+let pedAjustarAlAbrir = false;
+// Ajusta el árbol para que quepa completo (ancho y alto) en el visor.
+function verArbolCompleto(containerId){
+  const wrap = document.getElementById(containerId);
+  const inner = document.getElementById(containerId + '-zoomContent');
+  if(!wrap || !inner || !inner.offsetWidth) return;
+  const z = Math.min((wrap.clientWidth - 24) / inner.offsetWidth, (wrap.clientHeight - 24) / inner.offsetHeight);
+  treeZoomState[containerId] = clampZoom(Math.min(1, z));
+  applyTreeZoom(containerId);
+  centrarRaizArbol(containerId);
+}
+window.verArbolCompleto = verArbolCompleto;
+// Lleva la vista al animal (la raíz), que queda a la mitad de la altura del
+// árbol: sin esto el visor abre arriba a la izquierda, en un espacio vacío.
+function centrarRaizArbol(containerId){
+  const wrap = document.getElementById(containerId);
+  const raiz = wrap && wrap.querySelector('.tnode.self');
+  if(!raiz) return;
+  const rw = wrap.getBoundingClientRect(), rr = raiz.getBoundingClientRect();
+  wrap.scrollTop += (rr.top + rr.height/2) - (rw.top + wrap.clientHeight/2);
+  wrap.scrollLeft = 0;
+}
+window.centrarRaizArbol = centrarRaizArbol;
+function abrirPedAnalisis(){
+  const ov = document.getElementById('pedOverlay');
+  if(!ov) return;
+  fichaPedOpen = true;
+  ov.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  try{ history.pushState({pedAnalisis:true}, ''); }catch(e){}
+  pedAjustarAlAbrir = true;
+  renderPedAnalisis();
+}
+function cerrarPedAnalisis(desdeAtras){
+  const ov = document.getElementById('pedOverlay');
+  fichaPedOpen = false;
+  if(ov) ov.classList.remove('open');
+  document.body.style.overflow = '';
+  if(!desdeAtras && history.state && history.state.pedAnalisis){ try{ history.back(); }catch(e){} }
+}
+// El botón «atrás» del celular cierra el análisis en vez de salir de la app.
+window.addEventListener('popstate', ()=>{ if(fichaPedOpen) cerrarPedAnalisis(true); });
+window.abrirPedAnalisis = abrirPedAnalisis;
+window.cerrarPedAnalisis = cerrarPedAnalisis;
 
 function renderFicha(name){
   const a = getAnimal(name);
@@ -2760,18 +2996,22 @@ function renderFicha(name){
 
     ${criasSectionHtml(a)}
 
-    <div class="section-label">Árbol genealógico</div>
-    <div class="tree-depth-control">
-      <span>Generaciones a mostrar:</span>
-      <span class="pill ${treeDepth===4?'on':''}" data-depth="4">4 (compacto)</span>
-      <span class="pill ${treeDepth===6?'on':''}" data-depth="6">6</span>
-      <span class="pill ${treeDepth===8?'on':''}" data-depth="8">8 (completo)</span>
-      ${genStepperHtml('adjustFichaGen', treeDepth)}
-      ${zoomScaleControlsHtml('fichaTree')}
+    <div class="section-label">Pedigrí — 4 generaciones</div>
+    <div id="fichaPed4"></div>
+
+    <div class="ped-overlay${fichaPedOpen?' open':''}" id="pedOverlay">
+      <div class="ped-ov-bar">
+        <div class="t"><small>Análisis de pedigrí</small>${escHtml(a.nombre)}</div>
+        <button onclick="cerrarPedAnalisis()">✕ Cerrar</button>
+      </div>
+      <div class="ped-ov-body">
+        <div class="tree-depth-control" id="pedOvControls"></div>
+        <div class="tree-wrap" id="fichaTree"></div>
+        <div class="zoom-hint">Pellizca o usa la rueda para acercar · arrastra para moverte · doble clic para acercar · teclas + − 0 · Esc para cerrar</div>
+        <div id="pedOvLineas"></div>
+        <div id="fichaLegend"></div>
+      </div>
     </div>
-    <div class="tree-wrap" id="fichaTree"></div>
-    <div class="zoom-hint">Rueda del mouse para acercar y alejar · arrastra para moverte · doble clic para acercar · Shift+rueda para desplazar en horizontal · teclas + − 0 · «Ampliar» abre a pantalla completa (Esc para salir)</div>
-    <div id="fichaLegend"></div>
 
     <div class="section-label">Ancestros comunes: % de aporte al F</div>
     <div id="fichaContrib"></div>
@@ -2788,17 +3028,8 @@ function renderFicha(name){
     </div>
   `;
 
-  const treeContainer = document.getElementById('fichaTree');
-  const repeatedMap = renderTree(treeContainer, a.nombre, treeDepth);
-  const colorMap = assignRepeatedColors(repeatedMap);
-  legendFor(document.getElementById('fichaLegend'), repeatedMap, colorMap);
-
-  document.getElementById('fichaContent').querySelectorAll('.tree-depth-control .pill').forEach(p=>{
-    p.addEventListener('click', ()=>{
-      fichaTreeDepth = parseInt(p.dataset.depth, 10);
-      renderFicha(a.nombre);
-    });
-  });
+  renderPed4(a.nombre);
+  if(fichaPedOpen){ document.body.style.overflow = 'hidden'; renderPedAnalisis(); }
 
   const contribEl = document.getElementById('fichaContrib');
   if(!a.padre || !a.madre){
