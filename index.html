@@ -329,7 +329,11 @@ table.reg tbody tr:hover{background:var(--crema-2);}
 .ped4-box.rep{border:2px solid var(--lc);background:color-mix(in srgb, var(--lc) 22%, #fffaf0);font-weight:800;}
 .ped4-cell.g1 .ped4-box:not(.rep){background:var(--crema);}
 .ped4-box.dest{border-width:3px;box-shadow:0 0 0 2px color-mix(in srgb, var(--lc) 25%, transparent);background:color-mix(in srgb, var(--lc) 18%, #fffaf0);color:var(--lc);}
-.ped4-dest{font-size:12.5px;color:var(--cuero-800);padding:6px 10px;border-left:4px solid var(--lc);background:color-mix(in srgb, var(--lc) 9%, #fffaf0);border-radius:6px;margin-top:6px;}
+.ped4-dest{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--cuero-800);padding:6px 10px;border-left:4px solid var(--lc);background:color-mix(in srgb, var(--lc) 9%, #fffaf0);border-radius:6px;margin-top:5px;}
+.ped4-dest > span{flex:1;font-size:11.5px;color:var(--cuero-700);}
+.ped4-dest .p{color:var(--cuero-900);white-space:nowrap;}
+.ped4-dest-tit{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--cuero-700);margin:12px 0 4px;}
+.ped4-dest-no{font-size:11.5px;color:var(--cuero-700);margin-top:6px;font-style:italic;}
 .ped4-dest > b:first-child{color:var(--lc);}
 .tnode.dest{border:3px solid var(--dc)!important;color:var(--dc)!important;background:color-mix(in srgb, var(--dc) 16%, #fffaf0)!important;font-weight:800;}
 .ped4-box.unk{background:transparent;border:1px dashed var(--linea);color:#a89a80;font-style:italic;font-weight:500;}
@@ -1580,13 +1584,22 @@ function tonoLinea(depth){ return ({1:'32%',2:'27%',3:'20%',4:'15%',5:'12%'})[de
 // Ancestros que el criadero quiere ver SIEMPRE resaltados, se repitan o
 // no. Para agregar otro, añade una línea con su nombre y un color.
 const ANCESTROS_DESTACADOS = [
-  {nombre:'MANCO MJU', c:'#890016'},
-  {nombre:'DIOSA MJU', c:'#7b3fa0'},
+  {nombre:'MANCO MJU',               c:'#890016'},
+  {nombre:'DIOSA MJU',               c:'#7b3fa0'},
+  {nombre:'PATRIMONIO DEL 8',        c:'#1f6fa8'},
+  {nombre:'VITRAL',                  c:'#e07b00'},
+  {nombre:'AMADEUS',                 c:'#2e8b57'},
+  {nombre:'TEMPESTAD AVC',           c:'#0e8a8a'},
+  {nombre:'TORMENTO DE LA VIRGINIA', c:'#c2185b', alias:['TORMENTO DE LA VRGINIA']},
+  {nombre:'DULCE SUEÑO DE LUSITANIA',c:'#3949ab'},
+  {nombre:'CEREZO',                  c:'#6d4c41'},
+  {nombre:'CEREZA MJU',              c:'#9e9d24'},
 ];
-const DESTACADO_MAP = new Map(ANCESTROS_DESTACADOS.map(d=>[normKey(d.nombre), d]));
-// Colores bien distintos entre sí para los repetidos de las primeras
-// generaciones (sin rojo vino ni morado, que son de los destacados).
-const REP_VIVOS = ['#1f6fa8','#d68910','#2e8b57','#c0392b','#16a085','#b03a73','#8a6a1f','#4a4a8a','#5d6d7e','#a0522d'];
+const DESTACADO_MAP = new Map();
+ANCESTROS_DESTACADOS.forEach(d=>{ [d.nombre, ...(d.alias||[])].forEach(n=> DESTACADO_MAP.set(normKey(n), d)); });
+// Colores para los demás repetidos: más sobrios, para que los destacados
+// sigan siendo lo primero que se ve.
+const REP_VIVOS = ['#8d6e63','#6b8e23','#a0522d','#5d6d7e','#9e7c2f','#607d8b','#7a6a55','#6d8b74','#8a5a6a','#4f6f7a'];
 
 // Mapa de colores de una ficha: el mismo en el pedigrí de 4 generaciones
 // y en el análisis completo. Los repetidos más cercanos reciben primero
@@ -2924,18 +2937,21 @@ function renderPed4(name){
       cells += `<div class="ped4-cell g${g} ${i%2===0?'top':'bot'}" style="grid-column:${g};grid-row:${row} / span ${span[g]};"><span class="vl"></span>${box}</div>`;
     });
   }
-  const leyenda = reps4.length
-    ? `<span style="font-weight:700;">Repetidos:</span>` + reps4.map(r=>`<span><span class="sw" style="background:${colorDe.get(normKey(r.nombre))}"></span><b style="color:var(--cuero-900)">${escHtml(r.nombre)}</b> ${r.gens.join('×')}</span>`).join('')
-    : `<span>Ningún ancestro se repite en estas 4 generaciones.</span>`;
+  const repsOtros = reps4.filter(r=>!DESTACADO_MAP.has(normKey(r.nombre)));
+  const leyenda = repsOtros.length
+    ? `<span style="font-weight:700;">Otros repetidos:</span>` + repsOtros.map(r=>`<span><span class="sw" style="background:${colorDe.get(normKey(r.nombre))}"></span><b style="color:var(--cuero-900)">${escHtml(r.nombre)}</b> ${r.gens.join('×')}</span>`).join('')
+    : (reps4.length ? '' : `<span>Ningún ancestro se repite en estas 4 generaciones.</span>`);
   const apTodo = apariciones(name, REPEAT_DETECTION_DEPTH);
   const sangreTodo = allBloodFractions(name, REPEAT_DETECTION_DEPTH);
-  const destTxt = ANCESTROS_DESTACADOS.map(d=>{
-    const o = apTodo.get(normKey(d.nombre));
-    const g = o ? [...o.gens].sort((x,y)=>x-y) : [];
-    return `<div class="ped4-dest" style="--lc:${d.c}"><b>★ ${escHtml(d.nombre)}</b> ${o
-      ? `aparece <b>${g.length}</b> ${g.length===1?'vez':'veces'} (gen. ${g.length>6?g.slice(0,6).join('×')+'…':g.join('×')}) · <b>${pct(sangreTodo.get(normKey(d.nombre))||0)}</b> de sangre`
-      : 'no aparece en este pedigrí'}</div>`;
-  }).join('');
+  const presentes = ANCESTROS_DESTACADOS.map(d=>({d, o: apTodo.get(normKey(d.nombre)), s: sangreTodo.get(normKey(d.nombre))||0}))
+    .filter(x=>x.o).sort((a,b)=> b.s - a.s);
+  const ausentes = ANCESTROS_DESTACADOS.filter(d=>!apTodo.get(normKey(d.nombre)));
+  const destTxt = (presentes.length ? `<div class="ped4-dest-tit">★ Destacados presentes — veces que aparecen y % de sangre en todo el pedigrí</div>` : '') +
+    presentes.map(({d,o,s})=>{
+      const g = [...o.gens].sort((x,y)=>x-y);
+      return `<div class="ped4-dest" style="--lc:${d.c}"><b>★ ${escHtml(d.nombre)}</b><span>×${g.length} · gen. ${g.length>5?g.slice(0,5).join('×')+'…':g.join('×')}</span><b class="p">${pct(s)}</b></div>`;
+    }).join('') +
+    (ausentes.length ? `<div class="ped4-dest-no">No aparecen: ${ausentes.map(d=>escHtml(d.nombre)).join(', ')}</div>` : '');
   el.innerHTML = `<div class="ped4">${cells}</div>
     <div class="ped4-legend">${leyenda}</div>
     <div style="margin-top:8px;">${destTxt}</div>
@@ -3072,7 +3088,7 @@ function renderPedResumen(name, repeatedMap, colorMap){
     <div class="txt conclu">${conclu.join(' ')}</div>
 
     <h4>★ Destacados del criadero</h4>
-    ${ANCESTROS_DESTACADOS.map(d=>{ const k=normKey(d.nombre); const o=ap.get(k);
+    ${ANCESTROS_DESTACADOS.slice().sort((a,b)=>(sangre.get(normKey(b.nombre))||0)-(sangre.get(normKey(a.nombre))||0)).map(d=>{ const k=normKey(d.nombre); const o=ap.get(k);
       return `<div class="fila" style="border-left:4px solid ${d.c};padding-left:10px;"><div class="nm" style="color:${d.c}">★ ${escHtml(d.nombre)}<small>${o ? 'Generaciones '+notacion(o) : 'No aparece en este pedigrí'}</small>${o?`<div class="dots" style="margin-top:3px;">${dots(o)}</div>`:''}</div><div class="v">${o ? pct(sangre.get(k)||0)+'<br><small style="font-weight:500;color:var(--cuero-700)">×'+o.gens.length+'</small>' : '—'}</div></div>`; }).join('')}
 
     <h4>1 · Repetición</h4>
