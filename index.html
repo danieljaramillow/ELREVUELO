@@ -2946,6 +2946,18 @@ function renderPed4(name){
   const leyenda = repsOtros.length
     ? `<span style="font-weight:700;">Otros repetidos:</span>` + repsOtros.map(r=>`<span><span class="sw" style="background:${colorDe.get(normKey(r.nombre))}"></span><b style="color:var(--cuero-900)">${escHtml(r.nombre)}</b> ${r.gens.join('×')}</span>`).join('')
     : (reps4.length ? '' : `<span>Ningún ancestro se repite en estas 4 generaciones.</span>`);
+  const leyLineas = `<span style="font-weight:700;">Líneas de sangre:</span>` + ['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre.replace('Línea del ','').replace('Línea de la ','')}</span>`).join('');
+  el.innerHTML = `<div class="ped4">${cells}</div>
+    <div class="ped4-legend">${leyLineas}</div>
+    <div class="ped4-legend" style="margin-top:4px;">${leyenda}<span>· borde de color y ★ = repetido / destacado</span></div>
+    <div class="ped4-resumen">
+      <span><b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones · <b>${repTodo.size}</b> en todo el pedigrí</span>
+      <button class="btn" onclick="abrirPedAnalisis()">🔎 Abrir análisis de pedigrí</button>
+    </div>`;
+}
+
+// Destacados del criadero presentes en todo el pedigrí (solo en el análisis).
+function destacadosHTML(name){
   const apTodo = apariciones(name, REPEAT_DETECTION_DEPTH);
   const sangreTodo = allBloodFractions(name, REPEAT_DETECTION_DEPTH);
   const presentes = ANCESTROS_DESTACADOS.map(d=>({d, o: apTodo.get(normKey(d.nombre)), s: sangreTodo.get(normKey(d.nombre))||0}))
@@ -2957,15 +2969,7 @@ function renderPed4(name){
       return `<div class="ped4-dest" style="--lc:${d.c}"><b>★ ${escHtml(d.nombre)}</b><span>×${g.length} · gen. ${g.length>5?g.slice(0,5).join('×')+'…':g.join('×')}</span><b class="p">${pct(s)}</b></div>`;
     }).join('') +
     (ausentes.length ? `<div class="ped4-dest-no">No aparecen: ${ausentes.map(d=>escHtml(d.nombre)).join(', ')}</div>` : '');
-  const leyLineas = `<span style="font-weight:700;">Líneas de sangre:</span>` + ['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre.replace('Línea del ','').replace('Línea de la ','')}</span>`).join('');
-  el.innerHTML = `<div class="ped4">${cells}</div>
-    <div class="ped4-legend">${leyLineas}</div>
-    <div class="ped4-legend" style="margin-top:4px;">${leyenda}<span>· borde de color y ★ = repetido / destacado</span></div>
-    <div style="margin-top:8px;">${destTxt}</div>
-    <div class="ped4-resumen">
-      <span><b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones · <b>${repTodo.size}</b> en todo el pedigrí</span>
-      <button class="btn" onclick="abrirPedAnalisis()">🔎 Abrir análisis de pedigrí</button>
-    </div>`;
+  return destTxt;
 }
 
 function renderPedAnalisis(){
@@ -2999,6 +3003,8 @@ function renderPedAnalisis(){
   document.getElementById('pedOvLineas').innerHTML = fichaTreeColorMode==='linea'
     ? `<div class="ped4-legend">${['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre}</span>`).join('')}<span>· el borde y la insignia ×N de color marcan los ancestros repetidos (mismo color = mismo ancestro)</span></div>`
     : '';
+  const destEl = document.getElementById('pedOvDest');
+  if(destEl) destEl.innerHTML = destacadosHTML(name);
   legendFor(document.getElementById('fichaLegend'), repeatedMap, colorMap);
   document.getElementById('fichaTree').dataset.tapZoom = '1';
   renderPedResumen(name, repeatedMap, colorMap);
@@ -3240,6 +3246,7 @@ function renderFicha(name){
         </div>
         <div class="zoom-hint">Toca un caballo para acercarte a él · pellizca con dos dedos · arrastra para moverte · botones + − a la derecha · «Todo» vuelve a ver el árbol completo</div>
         <div id="pedOvLineas"></div>
+        <div id="pedOvDest" style="margin-top:10px;"></div>
         <button class="btn ghost" style="margin-top:12px;" onclick="document.getElementById('pedResumen').scrollIntoView({behavior:'smooth'})">📋 Ir al resumen del pedigrí ↓</button>
         <div id="fichaLegend"></div>
         <div id="pedResumen"></div>
