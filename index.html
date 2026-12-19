@@ -1259,8 +1259,21 @@ function getAnimal(name){
   const k = normKey(name);
   return k ? BY_NAME.get(k) : null;
 }
+// Cría simulada: un animal virtual (padre y madre del simulador) para que
+// el simulador use exactamente el mismo pedigrí y análisis que la ficha.
+const SIM_NOMBRE = 'CRÍA SIMULADA';
+const SIM_K = normKey(SIM_NOMBRE);
+let simVirtual = null;
+function setCriaSimulada(sire, dam){
+  if(simVirtual && simVirtual.padre === sire && simVirtual.madre === dam) return;
+  simVirtual = {nombre: SIM_NOMBRE, padre: sire, madre: dam};
+  depthCache.delete(SIM_K);
+  [...kinshipCache.keys()].forEach(key=>{ if(key.split('|||').includes(SIM_K)) kinshipCache.delete(key); });
+  [...allBloodFractionsCache.keys()].forEach(key=>{ if(key.startsWith(SIM_K+'|')) allBloodFractionsCache.delete(key); });
+}
 function getRefEntry(name){
   const k = normKey(name);
+  if(k && k === SIM_K) return simVirtual;
   return k ? PARENTS_INDEX.get(k) : null;
 }
 function getParents(name){
@@ -1720,7 +1733,7 @@ function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf, lin
 let currentFichaAnimal = null;
 function adjustFichaGen(delta){
   fichaTreeDepth = Math.min(9, Math.max(2, fichaTreeDepth + delta));
-  if(currentFichaAnimal){ pedAjustarAlAbrir = true; renderPedAnalisis(); }
+  if(fichaPedOpen){ pedAjustarAlAbrir = true; renderPedAnalisis(); }
 }
 function adjustSimGen(delta){
   simTreeDepth = Math.min(9, Math.max(2, simTreeDepth + delta));
@@ -2928,9 +2941,9 @@ let fichaPedOpen = false;
 // Pedigrí compacto de 4 generaciones para la ficha: una grilla de 16 filas
 // que cabe en la pantalla del celular sin zoom. Cada línea de sangre (los
 // 4 abuelos) conserva su propio tono hacia atrás.
-function renderPed4(name){
+function renderPed4(name, elId='fichaPed4'){
   limpiarFamMJU();
-  const el = document.getElementById('fichaPed4');
+  const el = document.getElementById(elId);
   if(!el) return;
   const gen = presPedigri(name);
   // Repetidos dentro de estas 4 generaciones: cada uno lleva SU color en
@@ -2987,7 +3000,7 @@ function renderPed4(name){
     <div class="ped4-legend" style="margin-top:4px;">${leyenda}<span>· borde de color y ★ = repetido / destacado · <span class="famtag">MJU</span>= desciende de Manco y Diosa</span></div>
     <div class="ped4-resumen">
       <span><b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones · <b>${repTodo.size}</b> en todo el pedigrí</span>
-      <button class="btn" onclick="abrirPedAnalisis()">🔎 Abrir análisis de pedigrí</button>
+      <button class="btn" data-n="${escHtml(name)}" onclick="abrirPedAnalisis(this.dataset.n)">🔎 Abrir análisis de pedigrí</button>
     </div>`;
 }
 
@@ -3008,7 +3021,11 @@ function destacadosHTML(name){
 }
 
 function renderPedAnalisis(){
-  const name = currentFichaAnimal;
+  const name = pedOvNombre || currentFichaAnimal;
+  const tit = document.getElementById('pedOvTitulo');
+  if(tit) tit.innerHTML = name === SIM_NOMBRE && simVirtual
+    ? `<small>Análisis de pedigrí · cría simulada</small>${escHtml(simVirtual.padre)} × ${escHtml(simVirtual.madre)}`
+    : `<small>Análisis de pedigrí</small>${escHtml(name||'')}`;
   const ctr = document.getElementById('pedOvControls');
   if(!name || !ctr || !fichaPedOpen) return;
   const d = fichaTreeDepth;
@@ -3185,7 +3202,38 @@ function centrarRaizArbol(containerId){
   wrap.scrollLeft = 0;
 }
 window.centrarRaizArbol = centrarRaizArbol;
-function abrirPedAnalisis(){
+// Ventana de análisis de pedigrí: una sola, fuera de las pestañas, para
+// que la usen la ficha y el simulador.
+function asegurarPedOverlay(){
+  if(document.getElementById('pedOverlay')) return;
+  document.body.insertAdjacentHTML('beforeend', `    <div class="ped-overlay" id="pedOverlay">
+      <div class="ped-ov-bar">
+        <div class="t" id="pedOvTitulo"></div>
+        <button onclick="cerrarPedAnalisis()">✕ Cerrar</button>
+      </div>
+      <div class="ped-ov-body">
+        <div class="tree-depth-control" id="pedOvControls"></div>
+        <div class="ped-stage">
+          <div class="tree-wrap" id="fichaTree"></div>
+          <div class="ped-fab">
+            <button onclick="adjustTreeZoomAtPoint('fichaTree',1.5)" title="Acercar">+</button>
+            <button onclick="adjustTreeZoomAtPoint('fichaTree',1/1.5)" title="Alejar">−</button>
+            <button class="txt" onclick="verArbolCompleto('fichaTree')" title="Ver todo el árbol">Todo</button>
+          </div>
+        </div>
+        <div class="zoom-hint">Toca un caballo para acercarte a él · pellizca con dos dedos · arrastra para moverte · botones + − a la derecha · «Todo» vuelve a ver el árbol completo</div>
+        <div id="pedOvLineas"></div>
+        <div id="pedOvDest" style="margin-top:10px;"></div>
+        <button class="btn ghost" style="margin-top:12px;" onclick="document.getElementById('pedResumen').scrollIntoView({behavior:'smooth'})">📋 Ir al resumen del pedigrí ↓</button>
+        <div id="fichaLegend"></div>
+        <div id="pedResumen"></div>
+      </div>
+    </div>`);
+}
+let pedOvNombre = null;
+function abrirPedAnalisis(nombre){
+  asegurarPedOverlay();
+  pedOvNombre = nombre || currentFichaAnimal;
   const ov = document.getElementById('pedOverlay');
   if(!ov) return;
   fichaPedOpen = true;
@@ -3264,30 +3312,6 @@ function renderFicha(name){
     <div class="section-label">Pedigrí — 4 generaciones</div>
     <div id="fichaPed4"></div>
 
-    <div class="ped-overlay${fichaPedOpen?' open':''}" id="pedOverlay">
-      <div class="ped-ov-bar">
-        <div class="t"><small>Análisis de pedigrí</small>${escHtml(a.nombre)}</div>
-        <button onclick="cerrarPedAnalisis()">✕ Cerrar</button>
-      </div>
-      <div class="ped-ov-body">
-        <div class="tree-depth-control" id="pedOvControls"></div>
-        <div class="ped-stage">
-          <div class="tree-wrap" id="fichaTree"></div>
-          <div class="ped-fab">
-            <button onclick="adjustTreeZoomAtPoint('fichaTree',1.5)" title="Acercar">+</button>
-            <button onclick="adjustTreeZoomAtPoint('fichaTree',1/1.5)" title="Alejar">−</button>
-            <button class="txt" onclick="verArbolCompleto('fichaTree')" title="Ver todo el árbol">Todo</button>
-          </div>
-        </div>
-        <div class="zoom-hint">Toca un caballo para acercarte a él · pellizca con dos dedos · arrastra para moverte · botones + − a la derecha · «Todo» vuelve a ver el árbol completo</div>
-        <div id="pedOvLineas"></div>
-        <div id="pedOvDest" style="margin-top:10px;"></div>
-        <button class="btn ghost" style="margin-top:12px;" onclick="document.getElementById('pedResumen').scrollIntoView({behavior:'smooth'})">📋 Ir al resumen del pedigrí ↓</button>
-        <div id="fichaLegend"></div>
-        <div id="pedResumen"></div>
-      </div>
-    </div>
-
     <div class="section-label">Ancestros comunes: % de aporte al F</div>
     <div id="fichaContrib"></div>
 
@@ -3304,7 +3328,7 @@ function renderFicha(name){
   `;
 
   renderPed4(a.nombre);
-  if(fichaPedOpen){ document.body.style.overflow = 'hidden'; renderPedAnalisis(); }
+  if(fichaPedOpen && pedOvNombre !== SIM_NOMBRE){ pedOvNombre = a.nombre; document.body.style.overflow = 'hidden'; renderPedAnalisis(); }
 
   const contribEl = document.getElementById('fichaContrib');
   if(!a.padre || !a.madre){
@@ -3435,18 +3459,8 @@ function renderSimResult(){
       </div>
     </div>
 
-    <div class="section-label">Árbol combinado</div>
-    <div class="tree-depth-control">
-      <span>Generaciones a mostrar:</span>
-      <span class="pill ${treeDepth===4?'on':''}" data-depth="4">4 (compacto)</span>
-      <span class="pill ${treeDepth===6?'on':''}" data-depth="6">6</span>
-      <span class="pill ${treeDepth===8?'on':''}" data-depth="8">8 (completo)</span>
-      ${genStepperHtml('adjustSimGen', treeDepth)}
-      ${zoomScaleControlsHtml('simTree')}
-    </div>
-    <div class="tree-wrap" id="simTree"></div>
-    <div class="zoom-hint">Rueda del mouse para acercar y alejar · arrastra para moverte · doble clic para acercar · Shift+rueda para desplazar en horizontal · teclas + − 0 · «Ampliar» abre a pantalla completa (Esc para salir)</div>
-    <div id="simLegend"></div>
+    <div class="section-label">Pedigrí de la cría — 4 generaciones</div>
+    <div id="simPed4"></div>
 
     <div class="section-label">Ancestros comunes: % de aporte al F</div>
     ${contribs.length===0 ? '<p style="font-size:13px;color:var(--cuero-700);">No se encontraron ancestros comunes dentro del pedigrí disponible.</p>' : `
@@ -3470,9 +3484,9 @@ function renderSimResult(){
     <div id="simCriticalMass"></div>
   `;
 
-  const treeContainer = document.getElementById('simTree');
-  const { repeatedMap, colorMap } = renderCrossTree(treeContainer, simState.sire, simState.dam, simTreeDepth);
-  legendFor(document.getElementById('simLegend'), repeatedMap, colorMap);
+  setCriaSimulada(simState.sire, simState.dam);
+  renderPed4(SIM_NOMBRE, 'simPed4');
+  if(fichaPedOpen && pedOvNombre === SIM_NOMBRE) renderPedAnalisis();
 
   document.getElementById('simResult').querySelectorAll('.tree-depth-control .pill').forEach(p=>{
     p.addEventListener('click', ()=>{
