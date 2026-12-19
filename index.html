@@ -319,14 +319,20 @@ table.reg tbody tr:hover{background:var(--crema-2);}
 .ped4{display:grid;grid-template-columns:1fr 1fr 1fr 1.05fr;grid-template-rows:repeat(16,minmax(30px,auto));
   column-gap:14px;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:12px 10px 12px 8px;}
 .ped4-cell{position:relative;display:flex;align-items:center;min-width:0;padding:2px 0;}
-.ped4-box{width:100%;box-sizing:border-box;border-radius:6px;border:1px solid transparent;border-left:4px solid var(--lc);
-  background:color-mix(in srgb, var(--lc) var(--tono), #fffaf0);padding:4px 6px;font-size:11px;line-height:1.2;
+.ped4-box{width:100%;box-sizing:border-box;border-radius:6px;border:1px solid var(--linea);
+  background:#fffaf0;padding:4px 6px;font-size:11px;line-height:1.2;
   font-weight:600;color:var(--cuero-900);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;position:relative;}
 .ped4-cell.g1 .ped4-box{font-size:12.5px;padding:7px 8px;font-weight:700;}
 .ped4-cell.g2 .ped4-box{font-size:11.5px;padding:5px 7px;}
 .ped4-cell.g4 .ped4-box{font-size:10px;padding:3px 5px;font-weight:600;}
-.ped4-box .rol{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lc);margin-bottom:2px;}
-.ped4-box.unk{background:transparent;border:1px dashed var(--linea);border-left:4px dashed var(--linea);color:#a89a80;font-style:italic;font-weight:500;}
+.ped4-box .rol{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cuero-700);margin-bottom:2px;}
+.ped4-box.rep{border:2px solid var(--lc);background:color-mix(in srgb, var(--lc) 22%, #fffaf0);font-weight:800;}
+.ped4-cell.g1 .ped4-box:not(.rep){background:var(--crema);}
+.ped4-box.dest{border-width:3px;box-shadow:0 0 0 2px color-mix(in srgb, var(--lc) 25%, transparent);background:color-mix(in srgb, var(--lc) 18%, #fffaf0);color:var(--lc);}
+.ped4-dest{font-size:12.5px;color:var(--cuero-800);padding:6px 10px;border-left:4px solid var(--lc);background:color-mix(in srgb, var(--lc) 9%, #fffaf0);border-radius:6px;margin-top:6px;}
+.ped4-dest > b:first-child{color:var(--lc);}
+.tnode.dest{border:3px solid var(--dc)!important;color:var(--dc)!important;background:color-mix(in srgb, var(--dc) 16%, #fffaf0)!important;font-weight:800;}
+.ped4-box.unk{background:transparent;border:1px dashed var(--linea);color:#a89a80;font-style:italic;font-weight:500;}
 .ped4-box .rmark{float:right;margin:-1px -2px 0 4px;font-size:9px;font-weight:800;color:#fff;background:var(--cuero-900);border-radius:6px;padding:0 4px;line-height:1.45;font-style:normal;}
 .ped4-box .rmark.close{background:#a13d2e;}
 /* conectores */
@@ -340,10 +346,11 @@ table.reg tbody tr:hover{background:var(--crema-2);}
   padding:10px 12px;background:var(--crema);border:1px solid var(--linea);border-radius:var(--radio);font-size:12.5px;color:var(--cuero-800);}
 .ped4-resumen .btn{white-space:nowrap;}
 @media (max-width:560px){
+  .ped4-box.rep{border-width:2px;}
   .ped4{column-gap:10px;padding:10px 6px 10px 4px;grid-template-rows:repeat(16,minmax(28px,auto));}
   .ped4-cell:not(.g1)::before{left:-5px;width:5px;} .ped4-cell:not(.g4)::after{right:-5px;width:5px;}
   .ped4-cell.top:not(.g1) > .vl,.ped4-cell.bot:not(.g1) > .vl{left:-5px;}
-  .ped4-box{font-size:10px;padding:3px 4px;border-left-width:3px;}
+  .ped4-box{font-size:10px;padding:3px 4px;}
   .ped4-cell.g1 .ped4-box{font-size:11px;padding:5px 5px;}
   .ped4-cell.g2 .ped4-box{font-size:10.5px;padding:4px 5px;}
   .ped4-cell.g4 .ped4-box{font-size:9px;padding:2px 4px;}
@@ -1570,7 +1577,33 @@ function lineaHija(linea, esMadre){
   return linea; // de la generación 3 en adelante se hereda la línea del abuelo
 }
 function tonoLinea(depth){ return ({1:'32%',2:'27%',3:'20%',4:'15%',5:'12%'})[depth] || '10%'; }
-let fichaTreeColorMode = 'linea'; // 'linea' | 'repetidos'
+// Ancestros que el criadero quiere ver SIEMPRE resaltados, se repitan o
+// no. Para agregar otro, añade una línea con su nombre y un color.
+const ANCESTROS_DESTACADOS = [
+  {nombre:'MANCO MJU', c:'#890016'},
+  {nombre:'DIOSA MJU', c:'#7b3fa0'},
+];
+const DESTACADO_MAP = new Map(ANCESTROS_DESTACADOS.map(d=>[normKey(d.nombre), d]));
+// Colores bien distintos entre sí para los repetidos de las primeras
+// generaciones (sin rojo vino ni morado, que son de los destacados).
+const REP_VIVOS = ['#1f6fa8','#d68910','#2e8b57','#c0392b','#16a085','#b03a73','#8a6a1f','#4a4a8a','#5d6d7e','#a0522d'];
+
+// Mapa de colores de una ficha: el mismo en el pedigrí de 4 generaciones
+// y en el análisis completo. Los repetidos más cercanos reciben primero
+// los colores más distintos.
+function colorMapFicha(name, repTodo){
+  const base = assignRepeatedColors(repTodo);
+  // primero los que se repiten DENTRO de las 4 generaciones visibles
+  const ap4 = apariciones(name, 4);
+  const en4 = k => { const o = ap4.get(k); return o && o.gens.length > 1 ? 1 : 0; };
+  const orden = [...repTodo.entries()].filter(([k])=>!DESTACADO_MAP.has(k))
+    .sort((a,b)=> en4(b[0]) - en4(a[0]) || a[1].minGen - b[1].minGen || b[1].count - a[1].count);
+  const map = new Map();
+  orden.forEach(([k],i)=> map.set(k, i < REP_VIVOS.length ? REP_VIVOS[i] : base.get(k)));
+  DESTACADO_MAP.forEach((d,k)=> map.set(k, d.c));
+  return map;
+}
+let fichaTreeColorMode = 'repetidos'; // 'repetidos' | 'linea'
 
 function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf, linea, mode){
   const dispName = displayName(name) || '— desconocido —';
@@ -1609,7 +1642,9 @@ function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf, lin
     nodeEl.style.color = 'var(--cuero-900)';
     nodeEl.title = `Se repite ${rep.count} veces en todo el pedigrí disponible (aunque no todas las apariciones estén dibujadas en esta vista) · la más cercana es en la generación ${rep.minGen}${isClose ? ' — consanguinidad cercana' : ''}`;
   }
-  nodeEl.textContent = dispName;
+  const dest = (k && !isSelf) ? DESTACADO_MAP.get(k) : null;
+  nodeEl.textContent = (dest ? '★ ' : '') + dispName;
+  if(dest){ nodeEl.classList.add('dest'); nodeEl.style.setProperty('--dc', dest.c); nodeEl.title = 'Ancestro destacado del criadero' + (isRepeated ? ` · se repite ${rep.count} veces` : ''); }
   if(isRepeated && !isSelf){
     const badge = document.createElement('span');
     badge.className = 'rep-badge' + (isClose ? ' close' : '');
@@ -1869,14 +1904,14 @@ function treeHudHtml(containerId){
   </div>`;
 }
 
-function renderTree(container, rootName, maxDepth=6, mode='repetidos'){
+function renderTree(container, rootName, maxDepth=6, mode='repetidos', colorOverride=null){
   container.innerHTML = '';
   // Detección de repetidos SIEMPRE hasta REPEAT_DETECTION_DEPTH, sin
   // importar cuántas generaciones se estén dibujando (maxDepth) — así un
   // ancestro visible se marca como repetido aunque su otra aparición
   // esté más atrás de lo que el árbol está mostrando ahora mismo.
   const repeatedMap = findRepeatedAncestors(rootName, REPEAT_DETECTION_DEPTH);
-  const colorMap = assignRepeatedColors(repeatedMap);
+  const colorMap = colorOverride || assignRepeatedColors(repeatedMap);
   const sizer = document.createElement('div');
   sizer.className = 'tree-zoom-sizer';
   sizer.id = container.id + '-zoomSizer';
@@ -2850,44 +2885,62 @@ function renderPed4(name){
   const el = document.getElementById('fichaPed4');
   if(!el) return;
   const gen = presPedigri(name);
-  // líneas por posición: generación g, índice i
-  const lineaDe = (g,i)=> g===1 ? (i===0?'P':'M') : ['PP','PM','MP','MM'][Math.floor(i / Math.pow(2,g-2))];
-  // repetidos dentro de estas 4 generaciones
+  // Repetidos dentro de estas 4 generaciones: cada uno lleva SU color en
+  // todas sus apariciones. El color sale del mismo mapa del análisis
+  // completo, así que un ancestro se ve igual en las dos vistas.
   const apar = new Map();
   for(let g=1; g<=4; g++) gen[g].forEach(n=>{
     const k = n ? normKey(n) : null; if(!k) return;
     if(!apar.has(k)) apar.set(k,{nombre:n, gens:[]});
     apar.get(k).gens.push(g);
   });
-  const reps4 = [...apar.values()].filter(r=>r.gens.length>1);
+  const reps4 = [...apar.values()].filter(r=>r.gens.length>1)
+    .sort((a,b)=> b.gens.length - a.gens.length || Math.min(...a.gens) - Math.min(...b.gens));
   const repSet = new Map(reps4.map(r=>[normKey(r.nombre), r]));
+  const repTodo = findRepeatedAncestors(name, REPEAT_DETECTION_DEPTH);
+  const colorDe = colorMapFicha(name, repTodo);
   const span = {1:8, 2:4, 3:2, 4:1};
   const roles = ['Padre','Madre'];
   let cells = '';
   for(let g=1; g<=4; g++){
     gen[g].forEach((n,i)=>{
       const row = i*span[g]+1;
-      const lin = LINEAS_SANGRE[lineaDe(g,i)];
       const k = n ? normKey(n) : null;
       const r = k ? repSet.get(k) : null;
-      const cerca = r && Math.min(...r.gens) <= CLOSE_GEN_THRESHOLD;
       const rol = g===1 ? `<span class="rol">${roles[i]}</span>` : '';
-      const mark = r ? `<span class="rmark${cerca?' close':''}" title="Aparece ${r.gens.length} veces en estas 4 generaciones (${r.gens.join('×')})">×${r.gens.length}</span>` : '';
-      const box = n
-        ? `<div class="ped4-box" style="--lc:${lin.c};--tono:${tonoLinea(g)};" title="${escHtml(lin.nombre)}">${mark}${rol}${escHtml(displayName(n)||n)}</div>`
-        : `<div class="ped4-box unk">${rol}Sin registro</div>`;
+      let box;
+      const dest = k ? DESTACADO_MAP.get(k) : null;
+      if(!n) box = `<div class="ped4-box unk">${rol}Sin registro</div>`;
+      else if(dest){
+        box = `<div class="ped4-box rep dest" style="--lc:${dest.c};" title="Ancestro destacado del criadero">${r?`<span class="rmark" style="background:${dest.c}">×${r.gens.length}</span>`:''}${rol}★ ${escHtml(displayName(n)||n)}</div>`;
+      }
+      else if(r){
+        const c = colorDe.get(k);
+        const enTodo = repTodo.get(k);
+        box = `<div class="ped4-box rep" style="--lc:${c};" title="Se repite ${r.gens.length} veces en estas 4 generaciones (${r.gens.join('×')})${enTodo?' · '+enTodo.count+' en todo el pedigrí':''}"><span class="rmark" style="background:${c}">×${r.gens.length}</span>${rol}${escHtml(displayName(n)||n)}</div>`;
+      } else {
+        box = `<div class="ped4-box">${rol}${escHtml(displayName(n)||n)}</div>`;
+      }
       cells += `<div class="ped4-cell g${g} ${i%2===0?'top':'bot'}" style="grid-column:${g};grid-row:${row} / span ${span[g]};"><span class="vl"></span>${box}</div>`;
     });
   }
-  const repTotal = findRepeatedAncestors(name, REPEAT_DETECTION_DEPTH).size;
-  const leyenda = ['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre.replace('Línea del ','').replace('Línea de la ','')}</span>`).join('');
-  const txt4 = reps4.length
-    ? `<b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones`
-    : 'Sin ancestros repetidos en estas 4 generaciones';
+  const leyenda = reps4.length
+    ? `<span style="font-weight:700;">Repetidos:</span>` + reps4.map(r=>`<span><span class="sw" style="background:${colorDe.get(normKey(r.nombre))}"></span><b style="color:var(--cuero-900)">${escHtml(r.nombre)}</b> ${r.gens.join('×')}</span>`).join('')
+    : `<span>Ningún ancestro se repite en estas 4 generaciones.</span>`;
+  const apTodo = apariciones(name, REPEAT_DETECTION_DEPTH);
+  const sangreTodo = allBloodFractions(name, REPEAT_DETECTION_DEPTH);
+  const destTxt = ANCESTROS_DESTACADOS.map(d=>{
+    const o = apTodo.get(normKey(d.nombre));
+    const g = o ? [...o.gens].sort((x,y)=>x-y) : [];
+    return `<div class="ped4-dest" style="--lc:${d.c}"><b>★ ${escHtml(d.nombre)}</b> ${o
+      ? `aparece <b>${g.length}</b> ${g.length===1?'vez':'veces'} (gen. ${g.length>6?g.slice(0,6).join('×')+'…':g.join('×')}) · <b>${pct(sangreTodo.get(normKey(d.nombre))||0)}</b> de sangre`
+      : 'no aparece en este pedigrí'}</div>`;
+  }).join('');
   el.innerHTML = `<div class="ped4">${cells}</div>
-    <div class="ped4-legend"><span style="font-weight:700;">Líneas de sangre:</span>${leyenda}<span>· <b style="color:var(--cuero-900)">×N</b> = se repite</span></div>
+    <div class="ped4-legend">${leyenda}</div>
+    <div style="margin-top:8px;">${destTxt}</div>
     <div class="ped4-resumen">
-      <span>${txt4} · <b>${repTotal}</b> en todo el pedigrí</span>
+      <span><b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones · <b>${repTodo.size}</b> en todo el pedigrí</span>
       <button class="btn" onclick="abrirPedAnalisis()">🔎 Abrir análisis de pedigrí</button>
     </div>`;
 }
@@ -2906,8 +2959,8 @@ function renderPedAnalisis(){
     </div>
     <div class="zoom-controls">
       <span class="zoom-group-label">Color:</span>
-      <span class="pill ${fichaTreeColorMode==='linea'?'on':''}" data-mode="linea">Líneas de sangre</span>
       <span class="pill ${fichaTreeColorMode==='repetidos'?'on':''}" data-mode="repetidos">Repetidos</span>
+      <span class="pill ${fichaTreeColorMode==='linea'?'on':''}" data-mode="linea">Líneas de sangre</span>
     </div>
     <div class="zoom-controls">
       <span class="zoom-group-label">Zoom:</span>
@@ -2918,8 +2971,8 @@ function renderPedAnalisis(){
       <button class="zoom-btn zoom-reset" onclick="resetTreeZoom('fichaTree');centrarRaizArbol('fichaTree')">100%</button>
     </div>`;
   ctr.querySelectorAll('.pill[data-mode]').forEach(p=> p.addEventListener('click', ()=>{ fichaTreeColorMode = p.dataset.mode; renderPedAnalisis(); }));
-  const repeatedMap = renderTree(document.getElementById('fichaTree'), name, d, fichaTreeColorMode);
-  const colorMap = assignRepeatedColors(repeatedMap);
+  const colorMap = colorMapFicha(name, findRepeatedAncestors(name, REPEAT_DETECTION_DEPTH));
+  const repeatedMap = renderTree(document.getElementById('fichaTree'), name, d, fichaTreeColorMode, colorMap);
   document.getElementById('pedOvLineas').innerHTML = fichaTreeColorMode==='linea'
     ? `<div class="ped4-legend">${['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre}</span>`).join('')}<span>· el borde y la insignia ×N de color marcan los ancestros repetidos (mismo color = mismo ancestro)</span></div>`
     : '';
@@ -3017,6 +3070,10 @@ function renderPedResumen(name, repeatedMap, colorMap){
   el.innerHTML = `<div class="ped-res">
     <div class="section-label">Resumen del pedigrí</div>
     <div class="txt conclu">${conclu.join(' ')}</div>
+
+    <h4>★ Destacados del criadero</h4>
+    ${ANCESTROS_DESTACADOS.map(d=>{ const k=normKey(d.nombre); const o=ap.get(k);
+      return `<div class="fila" style="border-left:4px solid ${d.c};padding-left:10px;"><div class="nm" style="color:${d.c}">★ ${escHtml(d.nombre)}<small>${o ? 'Generaciones '+notacion(o) : 'No aparece en este pedigrí'}</small>${o?`<div class="dots" style="margin-top:3px;">${dots(o)}</div>`:''}</div><div class="v">${o ? pct(sangre.get(k)||0)+'<br><small style="font-weight:500;color:var(--cuero-700)">×'+o.gens.length+'</small>' : '—'}</div></div>`; }).join('')}
 
     <h4>1 · Repetición</h4>
     <div class="cards">
