@@ -11,7 +11,7 @@
    descartar la copia vieja y bajar la nueva.
    --------------------------------------------------------------------- */
 
-const VERSION = 'v21';
+const VERSION = 'v22';
 const CACHE = 'el-revuelo-' + VERSION;
 
 // Lo que se guarda de entrada. Si alguno no existe (por ejemplo porque
@@ -69,9 +69,11 @@ self.addEventListener('fetch', evento => {
   if (req.mode === 'navigate' || (req.destination === 'document')) {
     evento.respondWith((async () => {
       try {
-        const resp = await fetch(req);
+        // 'no-cache': pregunta siempre al servidor si hay versión nueva, en vez
+        // de usar la copia del navegador (que GitHub deja vieja hasta 10 min).
+        const resp = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
         const cache = await caches.open(CACHE);
-        cache.put(req, resp.clone());
+        if (resp.ok) cache.put(req, resp.clone());
         return resp;
       } catch (e) {
         const guardada = await caches.match(req) ||

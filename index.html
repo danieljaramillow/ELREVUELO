@@ -3000,7 +3000,7 @@ function renderPed4(name, elId='fichaPed4'){
     <div class="ped4-legend" style="margin-top:4px;">${leyenda}<span>· borde de color y ★ = repetido / destacado · <span class="famtag">MJU</span>= desciende de Manco y Diosa</span></div>
     <div class="ped4-resumen">
       <span><b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones · <b>${repTodo.size}</b> en todo el pedigrí</span>
-      <button class="btn" data-n="${escHtml(name)}" onclick="abrirPedAnalisis(this.dataset.n)">🔎 Abrir análisis de pedigrí</button>
+      ${name === SIM_NOMBRE && simVirtual ? btnAmpliarCruce(simVirtual.padre, simVirtual.madre, 'btn') : btnAmpliarPed(name, 'btn')}
     </div>`;
 }
 
@@ -3253,6 +3253,20 @@ function cerrarPedAnalisis(desdeAtras){
 // El botón «atrás» del celular cierra el análisis en vez de salir de la app.
 window.addEventListener('popstate', ()=>{ if(fichaPedOpen) cerrarPedAnalisis(true); });
 window.abrirPedAnalisis = abrirPedAnalisis;
+// Ampliar el pedigrí de un cruce (cría simulada) desde cualquier ventana.
+function abrirPedCruce(padre, madre){
+  if(!padre || !madre) return;
+  setCriaSimulada(padre, madre);
+  abrirPedAnalisis(SIM_NOMBRE);
+}
+window.abrirPedCruce = abrirPedCruce;
+// Botón estándar «Ampliar pedigrí» para cualquier animal o cruce.
+function btnAmpliarPed(nombre, clase='btn ghost'){
+  return `<button class="${clase}" data-n="${escHtml(nombre)}" onclick="abrirPedAnalisis(this.dataset.n)">🔎 Ampliar pedigrí</button>`;
+}
+function btnAmpliarCruce(padre, madre, clase='btn ghost'){
+  return `<button class="${clase}" data-p="${escHtml(padre)}" data-m="${escHtml(madre)}" onclick="abrirPedCruce(this.dataset.p,this.dataset.m)">🔎 Ampliar pedigrí</button>`;
+}
 window.cerrarPedAnalisis = cerrarPedAnalisis;
 
 function renderFicha(name){
@@ -3657,7 +3671,7 @@ function renderCmpResult(){
         </tr></thead>
         <tbody>
           ${rows.slice().sort((a,b)=>a.f-b.f).map(r=>`<tr>
-            <td><button class="link-btn" onclick="document.getElementById('simSireSearch').value=''; pickSimFromCompare('${r.name.replace(/'/g,"\\'")}','${cmpState.base.replace(/'/g,"\\'")}')">${r.name}</button></td>
+            <td><button class="link-btn" onclick="document.getElementById('simSireSearch').value=''; pickSimFromCompare('${r.name.replace(/'/g,"\\'")}','${cmpState.base.replace(/'/g,"\\'")}')">${r.name}</button><br>${(()=>{ const bA=getAnimal(cmpState.base), cA=getAnimal(r.name); const sireB=(bA&&bA.sexo==='M')||(cA&&cA.sexo==='H'); return sireB ? btnAmpliarCruce(cmpState.base, r.name, 'link-btn') : btnAmpliarCruce(r.name, cmpState.base, 'link-btn'); })()}</td>
             <td><b>${pct(r.f)}</b></td>
             <td><span class="status-chip" style="background:${coiColors[r.tag.cls].bg};color:${coiColors[r.tag.cls].fg};">${r.tag.label}</span></td>
             <td>${r.cmCount}</td>
@@ -3847,7 +3861,7 @@ function renderReproductorTable(containerId, rows, roleLabel, role){
           <td>${r.avgFinal!=null ? `<div class="bar-track"><div class="bar-fill" style="width:${(r.avgFinal/maxFinal*100).toFixed(0)}%"></div></div>` : '—'}</td>
           <td>${r.avgConf!=null ? r.avgConf.toFixed(1) : '—'}</td>
           <td>${r.avgPaso!=null ? r.avgPaso.toFixed(1) : '—'}</td>
-          <td>${r.enHato ? `<button class="link-btn" onclick="openFicha('${r.nombre.replace(/'/g,"\\'")}')">Ver ficha →</button>` : ''}</td>
+          <td style="white-space:nowrap;">${btnAmpliarPed(r.nombre, 'link-btn')}${r.enHato ? ` · <button class="link-btn" onclick="openFicha('${r.nombre.replace(/'/g,"\\'")}')">Ver ficha →</button>` : ''}</td>
         </tr>`;
         }).join('')}
       </tbody>
@@ -4516,6 +4530,7 @@ function crTarjeta(c){
     ${c.estado === 'ARCHIVADO' ? `<div class="cr-notas">Descartado al elegir otro padrote para ${crEsc(c.madre)}.</div>` : ''}
 
     ${['SERVICIO','GESTANTE'].includes(c.estado) ? crTimelineHtml(c) : ''}
+    <div style="margin:10px 0 2px;">${c.estado === 'NACIDO' && c.cria ? btnAmpliarPed(c.cria.nombre) : btnAmpliarCruce(c.padre, c.madre)}</div>
     ${acciones}
   </div>`;
 }
