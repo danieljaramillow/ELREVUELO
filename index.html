@@ -1596,6 +1596,10 @@ const ANCESTROS_DESTACADOS = [
   {nombre:'DULCE SUEÑO DE LUSITANIA',c:'#3949ab'},
   {nombre:'CEREZO',                  c:'#6d4c41'},
   {nombre:'CEREZA MJU',              c:'#9e9d24'},
+  {nombre:'CUCA DEL REVUELO',        c:'#b8860b'},
+  {nombre:'PROFESIA DEL REVUELO',    c:'#43a047', alias:['PROFECIA DEL REVUELO','PROFESÍA DEL REVUELO']},
+  {nombre:'PORCELANA DEL REVUELO',   c:'#00acc1'},
+  {nombre:'BRIBON DE SAN ISIDRO',    c:'#212121', alias:['BRIBÓN DE SAN ISIDRO']},
 ];
 const DESTACADO_MAP = new Map();
 ANCESTROS_DESTACADOS.forEach(d=>{ [d.nombre, ...(d.alias||[])].forEach(n=> DESTACADO_MAP.set(normKey(n), d)); });
