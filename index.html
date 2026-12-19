@@ -319,16 +319,16 @@ table.reg tbody tr:hover{background:var(--crema-2);}
 .ped4{display:grid;grid-template-columns:1fr 1fr 1fr 1.05fr;grid-template-rows:repeat(16,minmax(30px,auto));
   column-gap:14px;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);padding:12px 10px 12px 8px;}
 .ped4-cell{position:relative;display:flex;align-items:center;min-width:0;padding:2px 0;}
-.ped4-box{width:100%;box-sizing:border-box;border-radius:6px;border:1px solid var(--linea);
-  background:#fffaf0;padding:4px 6px;font-size:11px;line-height:1.2;
+.ped4-box{width:100%;box-sizing:border-box;border-radius:6px;border:1px solid transparent;border-left:4px solid var(--lc);
+  background:color-mix(in srgb, var(--lc) var(--tono), #fffaf0);padding:4px 6px;font-size:11px;line-height:1.2;
   font-weight:600;color:var(--cuero-900);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;position:relative;}
 .ped4-cell.g1 .ped4-box{font-size:12.5px;padding:7px 8px;font-weight:700;}
 .ped4-cell.g2 .ped4-box{font-size:11.5px;padding:5px 7px;}
 .ped4-cell.g4 .ped4-box{font-size:10px;padding:3px 5px;font-weight:600;}
-.ped4-box .rol{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cuero-700);margin-bottom:2px;}
-.ped4-box.rep{border:2px solid var(--lc);background:color-mix(in srgb, var(--lc) 22%, #fffaf0);font-weight:800;}
-.ped4-cell.g1 .ped4-box:not(.rep){background:var(--crema);}
-.ped4-box.dest{border-width:3px;box-shadow:0 0 0 2px color-mix(in srgb, var(--lc) 25%, transparent);background:color-mix(in srgb, var(--lc) 18%, #fffaf0);color:var(--lc);}
+.ped4-box .rol{display:block;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lc);margin-bottom:2px;}
+.ped4-box.rep{border:2.5px solid var(--rc);border-left:5px solid var(--lc);background:color-mix(in srgb, var(--rc) 16%, #fffaf0);font-weight:800;
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--rc) 22%, transparent);}
+.ped4-box.dest{border-width:3px;border-left-width:5px;color:var(--rc);}
 .ped4-dest{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--cuero-800);padding:6px 10px;border-left:4px solid var(--lc);background:color-mix(in srgb, var(--lc) 9%, #fffaf0);border-radius:6px;margin-top:5px;}
 .ped4-dest > span{flex:1;font-size:11.5px;color:var(--cuero-700);}
 .ped4-dest .p{color:var(--cuero-900);white-space:nowrap;}
@@ -350,7 +350,8 @@ table.reg tbody tr:hover{background:var(--crema-2);}
   padding:10px 12px;background:var(--crema);border:1px solid var(--linea);border-radius:var(--radio);font-size:12.5px;color:var(--cuero-800);}
 .ped4-resumen .btn{white-space:nowrap;}
 @media (max-width:560px){
-  .ped4-box.rep{border-width:2px;}
+  .ped4-box.rep{border-width:2px;border-left-width:4px;}
+  .ped4-box{border-left-width:3px;}
   .ped4{column-gap:10px;padding:10px 6px 10px 4px;grid-template-rows:repeat(16,minmax(28px,auto));}
   .ped4-cell:not(.g1)::before{left:-5px;width:5px;} .ped4-cell:not(.g4)::after{right:-5px;width:5px;}
   .ped4-cell.top:not(.g1) > .vl,.ped4-cell.bot:not(.g1) > .vl{left:-5px;}
@@ -393,7 +394,8 @@ table.reg tbody tr:hover{background:var(--crema-2);}
 .ped-res .txt{font-size:12.5px;color:var(--cuero-800);line-height:1.5;}
 .ped-res .conclu{background:var(--crema-2, #efe4cf);border-left:4px solid var(--oro-2);border-radius:8px;padding:10px 12px;margin-top:10px;}
 .tnode.lc{background:color-mix(in srgb, var(--lc) var(--tono), #fffaf0);border-left:4px solid var(--lc);}
-.tnode.lc.repeated{border-top-color:var(--rc);border-right-color:var(--rc);border-bottom-color:var(--rc);}
+.tnode.lc.repeated{border-top-color:var(--rc);border-right-color:var(--rc);border-bottom-color:var(--rc);background:color-mix(in srgb, var(--rc) 16%, #fffaf0);}
+.tnode.lc.dest{border-left:5px solid var(--lc)!important;}
 @media print{.ped-overlay{display:none!important;}}
 
 .legend-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--cuero-700);align-items:center;}
@@ -1616,7 +1618,7 @@ function colorMapFicha(name, repTodo){
   DESTACADO_MAP.forEach((d,k)=> map.set(k, d.c));
   return map;
 }
-let fichaTreeColorMode = 'repetidos'; // 'repetidos' | 'linea'
+let fichaTreeColorMode = 'linea'; // 'repetidos' | 'linea'
 
 function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf, linea, mode){
   const dispName = displayName(name) || '— desconocido —';
@@ -2912,6 +2914,7 @@ function renderPed4(name){
   const repSet = new Map(reps4.map(r=>[normKey(r.nombre), r]));
   const repTodo = findRepeatedAncestors(name, REPEAT_DETECTION_DEPTH);
   const colorDe = colorMapFicha(name, repTodo);
+  const lineaDe = (g,i)=> g===1 ? (i===0?'P':'M') : ['PP','PM','MP','MM'][Math.floor(i / Math.pow(2,g-2))];
   const span = {1:8, 2:4, 3:2, 4:1};
   const roles = ['Padre','Madre'];
   let cells = '';
@@ -2923,16 +2926,18 @@ function renderPed4(name){
       const rol = g===1 ? `<span class="rol">${roles[i]}</span>` : '';
       let box;
       const dest = k ? DESTACADO_MAP.get(k) : null;
+      const lin = LINEAS_SANGRE[lineaDe(g,i)];
+      const base = `--lc:${lin.c};--tono:${tonoLinea(g)};`;
       if(!n) box = `<div class="ped4-box unk">${rol}Sin registro</div>`;
       else if(dest){
-        box = `<div class="ped4-box rep dest" style="--lc:${dest.c};" title="Ancestro destacado del criadero">${r?`<span class="rmark" style="background:${dest.c}">×${r.gens.length}</span>`:''}${rol}★ ${escHtml(displayName(n)||n)}</div>`;
+        box = `<div class="ped4-box rep dest" style="${base}--rc:${dest.c};" title="Ancestro destacado del criadero · ${escHtml(lin.nombre)}">${r?`<span class="rmark" style="background:${dest.c}">×${r.gens.length}</span>`:''}${rol}★ ${escHtml(displayName(n)||n)}</div>`;
       }
       else if(r){
         const c = colorDe.get(k);
         const enTodo = repTodo.get(k);
-        box = `<div class="ped4-box rep" style="--lc:${c};" title="Se repite ${r.gens.length} veces en estas 4 generaciones (${r.gens.join('×')})${enTodo?' · '+enTodo.count+' en todo el pedigrí':''}"><span class="rmark" style="background:${c}">×${r.gens.length}</span>${rol}${escHtml(displayName(n)||n)}</div>`;
+        box = `<div class="ped4-box rep" style="${base}--rc:${c};" title="Se repite ${r.gens.length} veces en estas 4 generaciones (${r.gens.join('×')})${enTodo?' · '+enTodo.count+' en todo el pedigrí':''} · ${escHtml(lin.nombre)}"><span class="rmark" style="background:${c}">×${r.gens.length}</span>${rol}${escHtml(displayName(n)||n)}</div>`;
       } else {
-        box = `<div class="ped4-box">${rol}${escHtml(displayName(n)||n)}</div>`;
+        box = `<div class="ped4-box" style="${base}" title="${escHtml(lin.nombre)}">${rol}${escHtml(displayName(n)||n)}</div>`;
       }
       cells += `<div class="ped4-cell g${g} ${i%2===0?'top':'bot'}" style="grid-column:${g};grid-row:${row} / span ${span[g]};"><span class="vl"></span>${box}</div>`;
     });
@@ -2952,8 +2957,10 @@ function renderPed4(name){
       return `<div class="ped4-dest" style="--lc:${d.c}"><b>★ ${escHtml(d.nombre)}</b><span>×${g.length} · gen. ${g.length>5?g.slice(0,5).join('×')+'…':g.join('×')}</span><b class="p">${pct(s)}</b></div>`;
     }).join('') +
     (ausentes.length ? `<div class="ped4-dest-no">No aparecen: ${ausentes.map(d=>escHtml(d.nombre)).join(', ')}</div>` : '');
+  const leyLineas = `<span style="font-weight:700;">Líneas de sangre:</span>` + ['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre.replace('Línea del ','').replace('Línea de la ','')}</span>`).join('');
   el.innerHTML = `<div class="ped4">${cells}</div>
-    <div class="ped4-legend">${leyenda}</div>
+    <div class="ped4-legend">${leyLineas}</div>
+    <div class="ped4-legend" style="margin-top:4px;">${leyenda}<span>· borde de color y ★ = repetido / destacado</span></div>
     <div style="margin-top:8px;">${destTxt}</div>
     <div class="ped4-resumen">
       <span><b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones · <b>${repTodo.size}</b> en todo el pedigrí</span>
@@ -2975,8 +2982,8 @@ function renderPedAnalisis(){
     </div>
     <div class="zoom-controls">
       <span class="zoom-group-label">Color:</span>
-      <span class="pill ${fichaTreeColorMode==='repetidos'?'on':''}" data-mode="repetidos">Repetidos</span>
-      <span class="pill ${fichaTreeColorMode==='linea'?'on':''}" data-mode="linea">Líneas de sangre</span>
+      <span class="pill ${fichaTreeColorMode==='linea'?'on':''}" data-mode="linea">Líneas + repetidos</span>
+      <span class="pill ${fichaTreeColorMode==='repetidos'?'on':''}" data-mode="repetidos">Solo repetidos</span>
     </div>
     <div class="zoom-controls">
       <span class="zoom-group-label">Zoom:</span>
