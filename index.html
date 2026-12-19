@@ -329,6 +329,8 @@ table.reg tbody tr:hover{background:var(--crema-2);}
 .ped4-box.rep{border:2.5px solid var(--rc);border-left:5px solid var(--lc);background:color-mix(in srgb, var(--rc) 16%, #fffaf0);font-weight:800;
   box-shadow:0 0 0 2px color-mix(in srgb, var(--rc) 22%, transparent);}
 .ped4-box.dest{border-width:3px;border-left-width:5px;color:var(--rc);}
+.famtag{display:inline-block;background:#890016;color:#fff;font-size:8.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:2px 4px;border-radius:4px;margin-right:4px;vertical-align:1px;}
+.ped4-box.fam{outline:1.5px dashed #890016;outline-offset:-1px;}
 .ped4-dest{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:var(--cuero-800);padding:6px 10px;border-left:4px solid var(--lc);background:color-mix(in srgb, var(--lc) 9%, #fffaf0);border-radius:6px;margin-top:5px;}
 .ped4-dest > span{flex:1;font-size:11.5px;color:var(--cuero-700);}
 .ped4-dest .p{color:var(--cuero-900);white-space:nowrap;}
@@ -1603,6 +1605,25 @@ const ANCESTROS_DESTACADOS = [
 ];
 const DESTACADO_MAP = new Map();
 ANCESTROS_DESTACADOS.forEach(d=>{ [d.nombre, ...(d.alias||[])].forEach(n=> DESTACADO_MAP.set(normKey(n), d)); });
+// Familia Manco × Diosa: todo ancestro que desciende de MANCO MJU y de
+// DIOSA MJU lleva la marca «MJU» en el pedigrí (los destacados ya tienen ★).
+const FAM_MJU = ['MANCO MJU','DIOSA MJU'].map(n=>normKey(n));
+const _famMemo = new Map();
+function ancestrosDe(name, prof=0, vistos=new Set()){
+  const r = new Set();
+  if(!name || prof > 20) return r;
+  const {padre, madre} = getParents(name);
+  [padre, madre].forEach(x=>{ const k = x ? normKey(x) : null; if(!k) return; r.add(k);
+    if(!vistos.has(k)){ vistos.add(k); ancestrosDe(x, prof+1, vistos).forEach(a=>r.add(a)); } });
+  return r;
+}
+function esFamiliaMJU(name){
+  const k = name ? normKey(name) : null; if(!k) return false;
+  if(_famMemo.has(k)) return _famMemo.get(k);
+  const a = ancestrosDe(name); const v = FAM_MJU.every(f=>a.has(f));
+  _famMemo.set(k, v); return v;
+}
+function limpiarFamMJU(){ _famMemo.clear(); }
 // Colores para los demás repetidos: más sobrios, para que los destacados
 // sigan siendo lo primero que se ve.
 const REP_VIVOS = ['#8d6e63','#6b8e23','#a0522d','#5d6d7e','#9e7c2f','#607d8b','#7a6a55','#6d8b74','#8a5a6a','#4f6f7a'];
@@ -1663,6 +1684,12 @@ function buildTreeNode(name, depth, maxDepth, repeatedMap, colorMap, isSelf, lin
   }
   const dest = (k && !isSelf) ? DESTACADO_MAP.get(k) : null;
   nodeEl.textContent = (dest ? '★ ' : '') + dispName;
+  if(!dest && !isSelf && esFamiliaMJU(name)){
+    const t = document.createElement('span'); t.className = 'famtag'; t.textContent = 'MJU';
+    t.title = 'Desciende de Manco MJU y Diosa MJU';
+    nodeEl.insertBefore(t, nodeEl.firstChild);
+    nodeEl.style.outline = '1.5px dashed #890016'; nodeEl.style.outlineOffset = '-1px';
+  }
   if(dest){ nodeEl.classList.add('dest'); nodeEl.style.setProperty('--dc', dest.c); nodeEl.title = 'Ancestro destacado del criadero' + (isRepeated ? ` · se repite ${rep.count} veces` : ''); }
   if(isRepeated && !isSelf){
     const badge = document.createElement('span');
@@ -1924,6 +1951,7 @@ function treeHudHtml(containerId){
 }
 
 function renderTree(container, rootName, maxDepth=6, mode='repetidos', colorOverride=null){
+  limpiarFamMJU();
   container.innerHTML = '';
   // Detección de repetidos SIEMPRE hasta REPEAT_DETECTION_DEPTH, sin
   // importar cuántas generaciones se estén dibujando (maxDepth) — así un
@@ -2901,6 +2929,7 @@ let fichaPedOpen = false;
 // que cabe en la pantalla del celular sin zoom. Cada línea de sangre (los
 // 4 abuelos) conserva su propio tono hacia atrás.
 function renderPed4(name){
+  limpiarFamMJU();
   const el = document.getElementById('fichaPed4');
   if(!el) return;
   const gen = presPedigri(name);
@@ -2932,6 +2961,8 @@ function renderPed4(name){
       const dest = k ? DESTACADO_MAP.get(k) : null;
       const lin = LINEAS_SANGRE[lineaDe(g,i)];
       const base = `--lc:${lin.c};--tono:${tonoLinea(g)};`;
+      const fam = (n && !dest && esFamiliaMJU(n)) ? '<span class="famtag" title="Desciende de Manco MJU y Diosa MJU">MJU</span>' : '';
+      const famCls = fam ? ' fam' : '';
       if(!n) box = `<div class="ped4-box unk">${rol}Sin registro</div>`;
       else if(dest){
         box = `<div class="ped4-box rep dest" style="${base}--rc:${dest.c};" title="Ancestro destacado del criadero · ${escHtml(lin.nombre)}">${r?`<span class="rmark" style="background:${dest.c}">×${r.gens.length}</span>`:''}${rol}★ ${escHtml(displayName(n)||n)}</div>`;
@@ -2939,9 +2970,9 @@ function renderPed4(name){
       else if(r){
         const c = colorDe.get(k);
         const enTodo = repTodo.get(k);
-        box = `<div class="ped4-box rep" style="${base}--rc:${c};" title="Se repite ${r.gens.length} veces en estas 4 generaciones (${r.gens.join('×')})${enTodo?' · '+enTodo.count+' en todo el pedigrí':''} · ${escHtml(lin.nombre)}"><span class="rmark" style="background:${c}">×${r.gens.length}</span>${rol}${escHtml(displayName(n)||n)}</div>`;
+        box = `<div class="ped4-box rep${famCls}" style="${base}--rc:${c};" title="Se repite ${r.gens.length} veces en estas 4 generaciones (${r.gens.join('×')})${enTodo?' · '+enTodo.count+' en todo el pedigrí':''} · ${escHtml(lin.nombre)}"><span class="rmark" style="background:${c}">×${r.gens.length}</span>${rol}${fam}${escHtml(displayName(n)||n)}</div>`;
       } else {
-        box = `<div class="ped4-box" style="${base}" title="${escHtml(lin.nombre)}">${rol}${escHtml(displayName(n)||n)}</div>`;
+        box = `<div class="ped4-box${famCls}" style="${base}" title="${escHtml(lin.nombre)}${fam?' · Familia Manco × Diosa':''}">${rol}${fam}${escHtml(displayName(n)||n)}</div>`;
       }
       cells += `<div class="ped4-cell g${g} ${i%2===0?'top':'bot'}" style="grid-column:${g};grid-row:${row} / span ${span[g]};"><span class="vl"></span>${box}</div>`;
     });
@@ -2953,7 +2984,7 @@ function renderPed4(name){
   const leyLineas = `<span style="font-weight:700;">Líneas de sangre:</span>` + ['PP','PM','MP','MM'].map(k=>`<span><span class="sw" style="background:${LINEAS_SANGRE[k].c}"></span>${LINEAS_SANGRE[k].nombre.replace('Línea del ','').replace('Línea de la ','')}</span>`).join('');
   el.innerHTML = `<div class="ped4">${cells}</div>
     <div class="ped4-legend">${leyLineas}</div>
-    <div class="ped4-legend" style="margin-top:4px;">${leyenda}<span>· borde de color y ★ = repetido / destacado</span></div>
+    <div class="ped4-legend" style="margin-top:4px;">${leyenda}<span>· borde de color y ★ = repetido / destacado · <span class="famtag">MJU</span>= desciende de Manco y Diosa</span></div>
     <div class="ped4-resumen">
       <span><b>${reps4.length}</b> ${reps4.length===1?'ancestro se repite':'ancestros se repiten'} en estas 4 generaciones · <b>${repTodo.size}</b> en todo el pedigrí</span>
       <button class="btn" onclick="abrirPedAnalisis()">🔎 Abrir análisis de pedigrí</button>
