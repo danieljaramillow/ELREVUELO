@@ -4303,7 +4303,64 @@ function renderPrograma(){
 
 // --- arranque del Programa de Cruces ---
 crLoad();
+crAplicarPalpaciones();
 crRehidratarCrias();
+
+// ---------------------------------------------------------------------
+// Palpaciones registradas desde el chat: se aplican UNA sola vez en cada
+// dispositivo (el programa de cruces vive en el almacenamiento de cada
+// celular/computador). La fecha de servicio se estima restando los meses
+// de preñez reportados a la fecha de palpación; si la yegua ya tenía ese
+// servicio registrado, se respeta la fecha real y solo se confirma la preñez.
+// ---------------------------------------------------------------------
+function crAplicarPalpaciones(){
+  const LOTES = [{
+    id: 'palp-2026-12-19', fecha: '2026-12-19',
+    registros: [
+      {madre:'FAROLA DEL REVUELO',     padre:'SUBLIME GUAJIRO DE SIBERIA', servicio:'2026-07-20', nota:'preñada ~5 meses'},
+      {madre:'MUSICA DEL REVUELO',     padre:'SUBLIME GUAJIRO DE SIBERIA', servicio:'2026-08-04', nota:'preñada ~4,5 meses'},
+      {madre:'INTRIGA DEL REVUELO',    padre:'SUBLIME GUAJIRO DE SIBERIA', servicio:'2026-08-04', nota:'preñada ~4,5 meses'},
+      {madre:'ESTAMPILLA DEL REVUELO', padre:'SUBLIME GUAJIRO DE SIBERIA', servicio:'2026-07-20', nota:'preñada ~5 meses'},
+      {madre:'GOLOSA DEL JUNCAL',      padre:'SUBLIME GUAJIRO DE SIBERIA', servicio:'2026-01-23', nota:'a punto de parir'},
+      {madre:'FILIGRANA DEL JUNCAL',   padre:'SUBLIME GUAJIRO DE SIBERIA', servicio:'2026-01-23', nota:'a punto de parir'},
+    ],
+  }];
+  let aplicados = [];
+  try{ aplicados = JSON.parse(crRawGet('elrevuelo_palpaciones_aplicadas') || '[]'); }catch(e){}
+  let cambios = 0;
+  LOTES.forEach(lote=>{
+    if(aplicados.includes(lote.id)) return;
+    lote.registros.forEach(r=>{
+      const nota = 'Palpación ' + crFmt(lote.fecha) + ': ' + r.nota + ' de ' + r.padre + (r.servicio ? ' (fecha de servicio estimada)' : '') + '.';
+      const mismo = x => normKey(x.madre)===normKey(r.madre) && normKey(x.padre)===normKey(r.padre);
+      let c = crDB.cruces.find(x=> mismo(x) && CR_ACTIVOS.includes(x.estado));
+      const otro = crDB.cruces.find(x=> normKey(x.madre)===normKey(r.madre) && CR_ACTIVOS.includes(x.estado) && !mismo(x));
+      if(otro){ otro.notas = ((otro.notas||'') + ' ⚠ ' + nota + ' No coincide con este ciclo: revisar.').trim(); cambios++; return; }
+      if(!c) c = crDB.cruces.find(x=> mismo(x) && x.estado==='HIPOTETICO');
+      if(!c){
+        c = { id: crId(), padre:r.padre, madre:r.madre, estado:'HIPOTETICO', creado: lote.fecha, notas:'',
+              snapshot: crSnapshot(r.padre, r.madre), fechaServicio:null, fechaConfirmacion:null,
+              fechaPartoEstimada:null, resultado:null, cria:null };
+        crDB.cruces.push(c);
+      }
+      if(!c.fechaServicio){
+        c.fechaServicio = r.servicio;
+        c.fechaPartoEstimada = crAddDays(r.servicio, CR_GESTACION);
+        crDB.cruces.forEach(x=>{ if(x.id!==c.id && normKey(x.madre)===normKey(r.madre) && x.estado==='HIPOTETICO'){ x.estado='ARCHIVADO'; x.archivadoPor=c.id; } });
+      }
+      c.estado = 'GESTANTE';
+      c.fechaConfirmacion = lote.fecha;
+      c.notas = ((c.notas||'') + ' ' + nota).trim();
+      cambios++;
+    });
+    aplicados.push(lote.id);
+  });
+  if(cambios){
+    crSave();
+    crRawSet('elrevuelo_palpaciones_aplicadas', JSON.stringify(aplicados));
+    setTimeout(()=>{ try{ crToast('Palpación registrada: ' + cambios + ' yegua(s) gestante(s) de SUBLIME GUAJIRO DE SIBERIA.'); }catch(e){} }, 1200);
+  }
+}
 
 (function(){
   const av = document.getElementById('crAvisoStorage');
