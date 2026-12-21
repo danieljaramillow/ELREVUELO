@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-10-08T11:06:52.652Z",
+ "actualizado": "2026-12-21T20:17:39.924Z",
  "animales": {
   "TRUEQUE DEL REVUELO": {
    "nombre": "TRUEQUE DEL REVUELO",
@@ -29,6 +29,34 @@
     "calif_final": null
    },
    "ts": 1791457611154
+  },
+  "SUBLIME GUAJIRO DE SIBERIA": {
+   "nombre": "SUBLIME GUAJIRO DE SIBERIA",
+   "estado": "nuevo",
+   "campos": {
+    "fecha_nac": null,
+    "raza": null,
+    "sexo": "M",
+    "padre": "SUBLIME DE LUSITANIA",
+    "madre": "MACUIRA DE SIBERIA",
+    "activo": "ACTIVO",
+    "registro": null,
+    "comentario": "Reproductor propiedad del criadero",
+    "pulimento": null,
+    "elasticidad": null,
+    "manos": null,
+    "rapidez": null,
+    "temp": null,
+    "brio": null,
+    "caract": null,
+    "conf_rasgo": null,
+    "tamano": null,
+    "aplomo": null,
+    "calif_conf": null,
+    "calif_paso": null,
+    "calif_final": null
+   },
+   "ts": 1797879900000
   }
  }
 }
