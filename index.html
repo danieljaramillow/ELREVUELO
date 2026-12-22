@@ -1666,6 +1666,7 @@ const ANCESTROS_DESTACADOS = [
   {nombre:'PORCELANA DEL REVUELO',   c:'#00acc1'},
   {nombre:'BRIBON DE SAN ISIDRO',    c:'#212121', alias:['BRIBÓN DE SAN ISIDRO']},
   {nombre:'CAPITAN DE LA VITRINA',   c:'#546e7a', alias:['CAPITÁN DE LA VITRINA']},
+  {nombre:'ZODIACO DE LUSITANIA',    c:'#5c6bc0', alias:['ZODÍACO DE LUSITANIA']},
 ];
 const DESTACADO_MAP = new Map();
 ANCESTROS_DESTACADOS.forEach(d=>{ [d.nombre, ...(d.alias||[])].forEach(n=> DESTACADO_MAP.set(normKey(n), d)); });
