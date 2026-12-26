@@ -692,6 +692,10 @@ table.contrib td{padding:8px 10px;border-bottom:1px solid var(--linea);}
 .vi-pie .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
 .vi-visor .btn{background:transparent;color:var(--crema);border:1px solid #8a6d4f;padding:10px 14px;min-height:42px;}
 .vi-visor .btn:disabled{opacity:.35;}
+.vi-pie #viVisorNota{font-size:15px;line-height:1.45;white-space:pre-wrap;max-height:22vh;overflow:auto;}
+.vi-pie textarea{width:100%;box-sizing:border-box;min-height:76px;font-family:var(--sans);font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid #8a6d4f;background:#fff;color:var(--cuero-900);}
+.vi-visor .btn.vi-ok{background:var(--oro-2);color:var(--cuero-950);border-color:var(--oro-2);}
+.vi-tarjeta .vi-com{color:var(--cuero-800);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin-top:3px;}
 #viPos{margin:0 4px;white-space:nowrap;}
 @media print{.vi-seccion,.vi-visor{display:none!important;}}
 @media print{.instalar-banner,.ed-edit-btn,.ed-footer-btn{display:none!important;}}
@@ -1226,7 +1230,7 @@ html.app body{padding-top:env(safe-area-inset-top,0px)}
       <div class="cr-field"><label for="viEtapa">Etapa</label><select id="viEtapa"></select></div>
     </div>
     <div class="ed-aviso" id="viEdad"></div>
-    <div class="cr-field"><label for="viNota">Nota</label><textarea id="viNota" placeholder="Opcional" maxlength="400"></textarea></div>
+    <div class="cr-field"><label for="viNota">Comentario</label><textarea id="viNota" placeholder="Opcional" maxlength="400"></textarea></div>
     <p id="viPublico" style="font-size:12px;color:var(--cuero-700);margin:12px 0 0;"></p>
     <div class="cr-err" id="viError"></div>
     <div class="cr-modal-acc">
@@ -1241,6 +1245,11 @@ html.app body{padding-top:env(safe-area-inset-top,0px)}
   <video id="viVideo" controls playsinline preload="metadata"></video>
   <div class="vi-pie">
     <p id="viVisorAviso" role="status"></p><p id="viVisorNota"></p>
+    <div id="viComForm" hidden>
+      <textarea id="viComTxt" aria-label="Comentario del video" placeholder="Escribe el comentario" maxlength="400"></textarea>
+      <div class="fila" style="justify-content:flex-end;margin:8px 0;"><button class="btn" onclick="viComCerrar()">Cancelar</button><button class="btn vi-ok" onclick="viComGuardar()">Guardar</button></div>
+    </div>
+    <button class="btn" id="viComBtn" style="width:100%;margin-bottom:8px;" onclick="viComAbrir()"></button>
     <div class="fila">
       <button class="btn" id="viAnt" onclick="viMover(-1)" aria-label="Video anterior">◀</button><span id="viPos"></span><button class="btn" id="viSig" onclick="viMover(1)" aria-label="Video siguiente">▶</button>
       <button class="btn" style="margin-left:auto;" onclick="viEditarActual()">Editar</button><button class="btn" onclick="viBorrarActual()">Eliminar</button>
@@ -6146,7 +6155,8 @@ function viSeccionHtml(a){
       <button class="vi-tarjeta" data-i="${i}" onclick="viVer(currentFichaAnimal, +this.dataset.i)" aria-label="Ver video: ${crAttr(v.etapa)}, ${crFmt(v.fecha)}">
         <span class="vi-mini"><img data-vi="${crAttr(v.id)}" alt="" hidden><span class="vi-play">▶</span></span>
         <b>${crEsc(v.etapa)}</b>
-        <span>${crEsc(viEdad(a.fecha_nac, v.fecha) || crFmt(v.fecha))}</span>
+        <span>${v.sinFecha ? 'Fecha por confirmar' : crEsc(viEdad(a.fecha_nac, v.fecha) || crFmt(v.fecha))}</span>
+        ${v.nota ? `<span class="vi-com">💬 ${crEsc(v.nota)}</span>` : ''}
         <span class="vi-est" data-est="${crAttr(v.id)}">${viEstadoTxt(v)}</span>
       </button>`).join('')}</div>`
       : '<p style="font-size:13px;color:var(--cuero-700);margin:0;">Todavía no hay videos. Agrega el del nacimiento y luego uno cada cierto tiempo para ver cómo evoluciona.</p>'}
@@ -6255,6 +6265,7 @@ async function viGuardar(){
   if(!fecha || fecha > viHoy()){ err.textContent = 'Revisa la fecha del video.'; return; }
   if(id0){
     Object.assign(viDB[id0], { fecha, etapa, nota:notaV, ts:Date.now(), subido:false });
+    delete viDB[id0].sinFecha;
     viSave(); viCerrarForm(); viRefrescar(); viSincronizar(); return;
   }
   const f = viElegido, animal = g('viAnimal').value;
@@ -6288,8 +6299,8 @@ async function viMostrar(){
   const a = getFichaAnimal(currentFichaAnimal || v.animal), el = document.getElementById('viVideo'), av = document.getElementById('viVisorAviso');
   el.pause(); el.removeAttribute('src'); av.textContent = '';
   document.getElementById('viVisorTit').textContent = v.animal;
-  document.getElementById('viVisorSub').textContent = [v.etapa, a && viEdad(a.fecha_nac, v.fecha), crFmt(v.fecha)].filter(Boolean).join(' · ');
-  document.getElementById('viVisorNota').textContent = v.nota || '';
+  document.getElementById('viVisorSub').textContent = (v.sinFecha ? [v.etapa, 'Fecha por confirmar'] : [v.etapa, a && viEdad(a.fecha_nac, v.fecha), crFmt(v.fecha)]).filter(Boolean).join(' · ');
+  viComCerrar();
   document.getElementById('viPos').textContent = (viIndice+1) + ' de ' + viListaActual.length;
   document.getElementById('viAnt').disabled = viIndice === 0;
   document.getElementById('viSig').disabled = viIndice === viListaActual.length-1;
@@ -6305,6 +6316,28 @@ async function viMostrar(){
   };
   el.src = loc ? loc.video : v.archivo;
   const p = el.play(); if(p) p.catch(()=>{});
+}
+// Comentario: se escribe sin salir del video.
+function viComCerrar(){
+  const v = viDB[viListaActual[viIndice]], g = x=>document.getElementById(x);
+  g('viComForm').hidden = true; g('viComBtn').hidden = false;
+  g('viVisorNota').textContent = (v && v.nota) || '';
+  g('viComBtn').textContent = v && v.nota ? '💬 Editar comentario' : '💬 Agregar comentario';
+}
+function viComAbrir(){
+  const v = viDB[viListaActual[viIndice]], g = x=>document.getElementById(x); if(!v) return;
+  document.getElementById('viVideo').pause();
+  g('viComTxt').value = v.nota || ''; g('viVisorNota').textContent = '';
+  g('viComBtn').hidden = true; g('viComForm').hidden = false; g('viComTxt').focus();
+}
+function viComGuardar(){
+  const v = viDB[viListaActual[viIndice]]; if(!v) return;
+  const t = document.getElementById('viComTxt').value.trim() || null;
+  if(t !== (v.nota || null)){
+    Object.assign(v, { nota:t, ts:Date.now(), subido:false });
+    viSave(); viRefrescar(); viSincronizar();
+  }
+  viComCerrar();
 }
 function viMover(d){ const n = viIndice + d; if(n < 0 || n >= viListaActual.length) return; viIndice = n; viMostrar(); }
 function viCerrarVisor(){
@@ -6411,6 +6444,7 @@ async function viSincronizar_(){
     if(!enviados.length) return;
     const lista = Object.assign({}, remoto);
     enviados.forEach(([id])=>{ const c = Object.assign({}, viDB[id]); delete c.subido; lista[id] = c; });
+    const hayArchivos = arbol.some(x=>x.sha);
     arbol.push({ path:VI_LISTA, mode:'100644', type:'blob', content: JSON.stringify({ version:1, actualizado:new Date().toISOString(), videos:lista }, null, 1) });
     const base = await viPedir('git/commits/' + cabeza);
     const tree = await viPedir('git/trees', 'POST', { base_tree: base.tree.sha, tree: arbol });
@@ -6421,7 +6455,7 @@ async function viSincronizar_(){
     enviados.forEach(([id,ts])=>{ if(viDB[id].ts === ts) viDB[id].subido = true; else viRepetir = true; });
     viSave(); viProgreso = {}; viRefrescar();
     const total = Object.values(viDB).filter(v=>!v.borrado).reduce((s,v)=>s+(v.tam||0), 0);
-    crToast(total > 800*1048576 ? 'Videos subidos. Ojo: ya suman ' + viMB(total) + ' y GitHub recomienda no pasar de 1 GB.' : 'Videos al día. En un par de minutos se ven en tus otros dispositivos.');
+    crToast(total > 800*1048576 ? 'Videos subidos. Ojo: ya suman ' + viMB(total) + ' y GitHub recomienda no pasar de 1 GB.' : hayArchivos ? 'Videos al día. En un par de minutos se ven en tus otros dispositivos.' : 'Cambios guardados.');
     return;
   }
   throw new Error('conflicto');

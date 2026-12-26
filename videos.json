@@ -21,10 +21,11 @@
    "poster": "videos/estampilla-del-revuelo-2026-12-26-v20261226n1.jpg",
    "fecha": "2026-12-26",
    "etapa": "Entrenamiento",
-   "nota": "Fecha de grabación por confirmar.",
+   "nota": null,
    "tam": 7997436,
    "creado": 1798298473902,
-   "ts": 1798298473902
+   "ts": 1798299620305,
+   "sinFecha": true
   },
   "v20261226n2": {
    "id": "v20261226n2",
@@ -33,10 +34,11 @@
    "poster": "videos/filarmonica-del-revuelo-2026-12-26-v20261226n2.jpg",
    "fecha": "2026-12-26",
    "etapa": "Entrenamiento",
-   "nota": "Fecha de grabación por confirmar.",
+   "nota": null,
    "tam": 5797596,
    "creado": 1798298473903,
-   "ts": 1798298473903
+   "ts": 1798299620305,
+   "sinFecha": true
   },
   "v20261226n3": {
    "id": "v20261226n3",
@@ -45,10 +47,11 @@
    "poster": "videos/alta-tension-del-revuelo-2026-12-26-v20261226n3.jpg",
    "fecha": "2026-12-26",
    "etapa": "Entrenamiento",
-   "nota": "Fecha de grabación por confirmar.",
+   "nota": null,
    "tam": 8976176,
    "creado": 1798298473904,
-   "ts": 1798298473904
+   "ts": 1798299620305,
+   "sinFecha": true
   },
   "v20261226n4": {
    "id": "v20261226n4",
@@ -57,10 +60,11 @@
    "poster": "videos/farola-del-revuelo-2026-12-26-v20261226n4.jpg",
    "fecha": "2026-12-26",
    "etapa": "Entrenamiento",
-   "nota": "Fecha de grabación por confirmar.",
+   "nota": null,
    "tam": 8076435,
    "creado": 1798298473905,
-   "ts": 1798298473905
+   "ts": 1798299620305,
+   "sinFecha": true
   },
   "v20261226n5": {
    "id": "v20261226n5",
@@ -69,10 +73,11 @@
    "poster": "videos/musica-del-revuelo-2026-12-26-v20261226n5.jpg",
    "fecha": "2026-12-26",
    "etapa": "Entrenamiento",
-   "nota": "Fecha de grabación por confirmar.",
+   "nota": null,
    "tam": 9848307,
    "creado": 1798298473906,
-   "ts": 1798298473906
+   "ts": 1798299620305,
+   "sinFecha": true
   },
   "v20261226n6": {
    "id": "v20261226n6",
@@ -81,10 +86,11 @@
    "poster": "videos/intriga-del-revuelo-2026-12-26-v20261226n6.jpg",
    "fecha": "2026-12-26",
    "etapa": "Entrenamiento",
-   "nota": "Fecha de grabación por confirmar.",
+   "nota": null,
    "tam": 6619063,
    "creado": 1798298473907,
-   "ts": 1798298473907
+   "ts": 1798299620305,
+   "sinFecha": true
   },
   "v20261226n7": {
    "id": "v20261226n7",
@@ -93,10 +99,11 @@
    "poster": "videos/musica-del-revuelo-2026-12-26-v20261226n7.jpg",
    "fecha": "2026-12-26",
    "etapa": "Entrenamiento",
-   "nota": "Fecha de grabación por confirmar.",
+   "nota": null,
    "tam": 4919698,
    "creado": 1798298473908,
-   "ts": 1798298473908
+   "ts": 1798299620305,
+   "sinFecha": true
   }
  }
 }
