@@ -1,0 +1,102 @@
+{
+ "version": 1,
+ "actualizado": "2026-12-26T15:21:15Z",
+ "videos": {
+  "v20261226n0": {
+   "id": "v20261226n0",
+   "animal": "ARMONIA DEL REVUELO",
+   "archivo": "videos/armonia-del-revuelo-2026-12-26-v20261226n0.mp4",
+   "poster": "videos/armonia-del-revuelo-2026-12-26-v20261226n0.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Nacimiento",
+   "nota": null,
+   "tam": 4223722,
+   "creado": 1798298473901,
+   "ts": 1798298473901
+  },
+  "v20261226n1": {
+   "id": "v20261226n1",
+   "animal": "ESTAMPILLA DEL REVUELO",
+   "archivo": "videos/estampilla-del-revuelo-2026-12-26-v20261226n1.mp4",
+   "poster": "videos/estampilla-del-revuelo-2026-12-26-v20261226n1.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Entrenamiento",
+   "nota": "Fecha de grabación por confirmar.",
+   "tam": 7997436,
+   "creado": 1798298473902,
+   "ts": 1798298473902
+  },
+  "v20261226n2": {
+   "id": "v20261226n2",
+   "animal": "FILARMONICA DEL REVUELO",
+   "archivo": "videos/filarmonica-del-revuelo-2026-12-26-v20261226n2.mp4",
+   "poster": "videos/filarmonica-del-revuelo-2026-12-26-v20261226n2.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Entrenamiento",
+   "nota": "Fecha de grabación por confirmar.",
+   "tam": 5797596,
+   "creado": 1798298473903,
+   "ts": 1798298473903
+  },
+  "v20261226n3": {
+   "id": "v20261226n3",
+   "animal": "ALTA TENSION DEL REVUELO",
+   "archivo": "videos/alta-tension-del-revuelo-2026-12-26-v20261226n3.mp4",
+   "poster": "videos/alta-tension-del-revuelo-2026-12-26-v20261226n3.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Entrenamiento",
+   "nota": "Fecha de grabación por confirmar.",
+   "tam": 8976176,
+   "creado": 1798298473904,
+   "ts": 1798298473904
+  },
+  "v20261226n4": {
+   "id": "v20261226n4",
+   "animal": "FAROLA DEL REVUELO",
+   "archivo": "videos/farola-del-revuelo-2026-12-26-v20261226n4.mp4",
+   "poster": "videos/farola-del-revuelo-2026-12-26-v20261226n4.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Entrenamiento",
+   "nota": "Fecha de grabación por confirmar.",
+   "tam": 8076435,
+   "creado": 1798298473905,
+   "ts": 1798298473905
+  },
+  "v20261226n5": {
+   "id": "v20261226n5",
+   "animal": "MUSICA DEL REVUELO",
+   "archivo": "videos/musica-del-revuelo-2026-12-26-v20261226n5.mp4",
+   "poster": "videos/musica-del-revuelo-2026-12-26-v20261226n5.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Entrenamiento",
+   "nota": "Fecha de grabación por confirmar.",
+   "tam": 9848307,
+   "creado": 1798298473906,
+   "ts": 1798298473906
+  },
+  "v20261226n6": {
+   "id": "v20261226n6",
+   "animal": "INTRIGA DEL REVUELO",
+   "archivo": "videos/intriga-del-revuelo-2026-12-26-v20261226n6.mp4",
+   "poster": "videos/intriga-del-revuelo-2026-12-26-v20261226n6.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Entrenamiento",
+   "nota": "Fecha de grabación por confirmar.",
+   "tam": 6619063,
+   "creado": 1798298473907,
+   "ts": 1798298473907
+  },
+  "v20261226n7": {
+   "id": "v20261226n7",
+   "animal": "MUSICA DEL REVUELO",
+   "archivo": "videos/musica-del-revuelo-2026-12-26-v20261226n7.mp4",
+   "poster": "videos/musica-del-revuelo-2026-12-26-v20261226n7.jpg",
+   "fecha": "2026-12-26",
+   "etapa": "Entrenamiento",
+   "nota": "Fecha de grabación por confirmar.",
+   "tam": 4919698,
+   "creado": 1798298473908,
+   "ts": 1798298473908
+  }
+ }
+}

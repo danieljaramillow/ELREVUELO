@@ -6071,9 +6071,11 @@ let viListaActual = [], viIndice = 0;
 function viLoad(){ try{ const p = JSON.parse(crRawGet(VI_KEY) || 'null'); if(p && p.videos) viDB = p.videos; }catch(e){ console.warn('Videos', e); } }
 function viSave(){ crRawSet(VI_KEY, JSON.stringify({ version:1, videos:viDB })); }
 function viPendientes(){ return Object.values(viDB).filter(v=>!v.subido); }
+// Sin tildes, para que ARMONIA y ARMONÍA sean el mismo animal.
+function viClave(n){ return (normKey(n)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 function viDe(nombre){
-  const k = normKey(nombre);
-  return Object.values(viDB).filter(v=>!v.borrado && normKey(v.animal)===k)
+  const k = viClave(nombre);
+  return Object.values(viDB).filter(v=>!v.borrado && viClave(v.animal)===k)
     .sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)) || (a.creado||0)-(b.creado||0));
 }
 
@@ -6283,7 +6285,7 @@ async function viGuardar(){
 function viVer(nombre, i){ viListaActual = viDe(nombre).map(v=>v.id); viIndice = i; document.getElementById('viVisor').classList.add('open'); document.body.style.overflow = 'hidden'; viMostrar(); }
 async function viMostrar(){
   const v = viDB[viListaActual[viIndice]]; if(!v){ viCerrarVisor(); return; }
-  const a = getFichaAnimal(v.animal), el = document.getElementById('viVideo'), av = document.getElementById('viVisorAviso');
+  const a = getFichaAnimal(currentFichaAnimal || v.animal), el = document.getElementById('viVideo'), av = document.getElementById('viVisorAviso');
   el.pause(); el.removeAttribute('src'); av.textContent = '';
   document.getElementById('viVisorTit').textContent = v.animal;
   document.getElementById('viVisorSub').textContent = [v.etapa, a && viEdad(a.fecha_nac, v.fecha), crFmt(v.fecha)].filter(Boolean).join(' · ');
@@ -6309,7 +6311,7 @@ function viCerrarVisor(){
   const el = document.getElementById('viVideo'); el.pause(); el.removeAttribute('src'); el.load();
   document.getElementById('viVisor').classList.remove('open'); document.body.style.overflow = '';
 }
-function viEditarActual(){ const v = viDB[viListaActual[viIndice]]; viCerrarVisor(); if(v) viAbrirForm(v.animal, v.id); }
+function viEditarActual(){ const v = viDB[viListaActual[viIndice]]; viCerrarVisor(); if(v) viAbrirForm(currentFichaAnimal || v.animal, v.id); }
 function viBorrarActual(){
   const v = viDB[viListaActual[viIndice]]; if(!v) return;
   if(!confirm('¿Eliminar este video de ' + v.animal + ' (' + v.etapa + ', ' + crFmt(v.fecha) + ')?\n\nSe quita de todos tus dispositivos.')) return;
