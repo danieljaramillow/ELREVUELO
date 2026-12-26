@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-21T20:17:39.924Z",
+ "actualizado": "2026-12-26T15:38:39.723Z",
  "animales": {
   "TRUEQUE DEL REVUELO": {
    "nombre": "TRUEQUE DEL REVUELO",
@@ -57,6 +57,34 @@
     "calif_final": null
    },
    "ts": 1797879900000
+  },
+  "ARMONIA DEL REVUELO": {
+   "nombre": "Armonia del Revuelo",
+   "estado": "nuevo",
+   "campos": {
+    "fecha_nac": "2026-12-26T00:00:00",
+    "raza": null,
+    "sexo": "H",
+    "padre": "SUBLIME GUAJIRO DE SIBERIA",
+    "madre": "GOLOSA DEL JUNCAL",
+    "activo": "ACTIVO",
+    "registro": null,
+    "comentario": null,
+    "pulimento": null,
+    "elasticidad": null,
+    "manos": null,
+    "rapidez": null,
+    "temp": null,
+    "brio": null,
+    "caract": null,
+    "conf_rasgo": null,
+    "tamano": null,
+    "aplomo": null,
+    "calif_conf": null,
+    "calif_paso": null,
+    "calif_final": null
+   },
+   "ts": 1798299518875
   }
  }
 }
