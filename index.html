@@ -669,6 +669,31 @@ table.contrib td{padding:8px 10px;border-bottom:1px solid var(--linea);}
 .instalar-banner button{font-family:var(--sans);font-size:13px;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:none;}
 .instalar-banner .si{background:var(--oro-2);color:var(--cuero-950);}
 .instalar-banner .no{background:transparent;color:#cdb9a0;}
+/* =================== VIDEOS POR ANIMAL =================== */
+.vi-tira{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;}
+.vi-tarjeta{flex:none;width:132px;background:none;border:none;padding:0;text-align:left;cursor:pointer;font-family:var(--sans);color:var(--cuero-700);font-size:12px;line-height:1.4;}
+.vi-tarjeta b{display:block;color:var(--cuero-900);font-size:13px;margin-top:7px;}
+.vi-tarjeta > span{display:block;}
+.vi-mini{position:relative;width:132px;height:176px;border-radius:var(--radio);overflow:hidden;background:var(--cuero-800);}
+.vi-mini img{width:100%;height:100%;object-fit:cover;display:block;}
+.vi-mini img[hidden]{display:none;}
+.vi-play{position:absolute;left:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:rgba(36,24,19,.78);color:var(--crema);display:flex;align-items:center;justify-content:center;font-size:12px;padding-left:2px;}
+.vi-est{color:#8a5a12;font-weight:600;}
+.vi-visor{position:fixed;inset:0;z-index:9997;background:#17100c;color:var(--crema);display:none;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+.vi-visor.open{display:flex;}
+.vi-cab{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;}
+.vi-cab > div{flex:1;min-width:0;}
+.vi-cab b{font-family:var(--serif);font-weight:400;font-size:18px;display:block;}
+.vi-cab span{font-size:13px;color:#d8c4a8;}
+.vi-visor video{flex:1;min-height:0;width:100%;background:#000;}
+.vi-pie{padding:10px 16px 14px;font-size:13px;}
+.vi-pie p{margin:0 0 8px;overflow-wrap:anywhere;} .vi-pie p:empty{display:none;}
+.vi-pie .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.vi-visor .btn{background:transparent;color:var(--crema);border:1px solid #8a6d4f;padding:10px 14px;min-height:42px;}
+.vi-visor .btn:disabled{opacity:.35;}
+#viPos{margin:0 4px;white-space:nowrap;}
+@media print{.vi-seccion,.vi-visor{display:none!important;}}
 @media print{.instalar-banner,.ed-edit-btn,.ed-footer-btn{display:none!important;}}
 
 
@@ -1158,7 +1183,7 @@ html.app body{padding-top:env(safe-area-inset-top,0px)}
       <h4>Cambios hechos desde la app</h4>
       <div class="ed-lista" id="edSyncLista"></div>
       <div class="ed-btns">
-        <button class="btn" id="edSyncAhora" onclick="edSincronizar({manual:true})">☁ Sincronizar ahora</button>
+        <button class="btn" id="edSyncAhora" onclick="edSincronizar({manual:true}).then(viSincronizar)">☁ Sincronizar ahora</button>
         <button class="btn ghost" onclick="edExportarCSV()">Filas para Excel (CSV)</button>
         <button class="btn ghost" onclick="edExportarJSON()">Descargar respaldo</button>
         <label class="btn ghost">Importar respaldo<input type="file" accept="application/json,.json" hidden onchange="edImportarJSON(event)"></label>
@@ -1184,6 +1209,41 @@ html.app body{padding-top:env(safe-area-inset-top,0px)}
 
     <div class="cr-modal-acc">
       <button class="btn ghost" onclick="edCerrarSync()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: agregar o editar un video -->
+<div class="cr-modal" id="viModal">
+  <div class="cr-modal-box ed-box">
+    <h3 id="viTitulo"></h3>
+    <input type="hidden" id="viId"><input type="hidden" id="viAnimal">
+    <div class="cr-field" id="viArchivoCampo">
+      <label class="btn" style="display:inline-block;font-size:13px;text-transform:none;letter-spacing:.3px;color:var(--oro-2);margin:0;"><span id="viArchivoTxt">Elegir video</span><input type="file" id="viInput" accept="video/*" hidden onchange="viElegir(event)"></label>
+    </div>
+    <div class="cr-row2">
+      <div class="cr-field"><label for="viFecha">Fecha del video</label><input type="date" id="viFecha" onchange="viCambioFecha()"></div>
+      <div class="cr-field"><label for="viEtapa">Etapa</label><select id="viEtapa"></select></div>
+    </div>
+    <div class="ed-aviso" id="viEdad"></div>
+    <div class="cr-field"><label for="viNota">Nota</label><textarea id="viNota" placeholder="Opcional" maxlength="400"></textarea></div>
+    <p id="viPublico" style="font-size:12px;color:var(--cuero-700);margin:12px 0 0;"></p>
+    <div class="cr-err" id="viError"></div>
+    <div class="cr-modal-acc">
+      <button class="btn ghost" onclick="viCerrarForm()">Cancelar</button>
+      <button class="btn" id="viGuardar" onclick="viGuardar()">Guardar</button>
+    </div>
+  </div>
+</div>
+<!-- Reproductor de videos -->
+<div class="vi-visor" id="viVisor" role="dialog" aria-label="Video del animal">
+  <div class="vi-cab"><div><b id="viVisorTit"></b><span id="viVisorSub"></span></div><button class="btn" onclick="viCerrarVisor()">✕ Cerrar</button></div>
+  <video id="viVideo" controls playsinline preload="metadata"></video>
+  <div class="vi-pie">
+    <p id="viVisorAviso" role="status"></p><p id="viVisorNota"></p>
+    <div class="fila">
+      <button class="btn" id="viAnt" onclick="viMover(-1)" aria-label="Video anterior">◀</button><span id="viPos"></span><button class="btn" id="viSig" onclick="viMover(1)" aria-label="Video siguiente">▶</button>
+      <button class="btn" style="margin-left:auto;" onclick="viEditarActual()">Editar</button><button class="btn" onclick="viBorrarActual()">Eliminar</button>
     </div>
   </div>
 </div>
@@ -3634,6 +3694,7 @@ function renderFicha(name){
         ${a._ref
           ? '<button class="btn ghost ed-edit-btn" onclick="edIncluirRef(currentFichaAnimal)">＋ Incluir en el hato</button>'
           : '<button class="btn ghost ed-edit-btn" onclick="edAbrirEditar(currentFichaAnimal)">✎ Editar datos</button>'}
+        <button class="btn ghost ed-edit-btn" id="fichaVerVideos" onclick="viDesdeFicha()">${viBotonTxt(a.nombre)}</button>
       </div>
       <div class="coi-badge">
         <div class="val">${pct(f)}</div>
@@ -3659,6 +3720,8 @@ function renderFicha(name){
 
     <div style="margin:-8px 0 8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" data-n="${escHtml(a.nombre)}" onclick="abrirAfiche(this.dataset.n)">🖼 Afiche para compartir</button> <button class="btn ghost" onclick="abrirPresentacion('${a.nombre.replace(/'/g,"\\'")}')">📄 Página de presentación · exportar PDF</button></div>
 
+    ${viSeccionHtml(a)}
+
     ${criasSectionHtml(a)}
 
     <div class="section-label">Pedigrí — 4 generaciones</div>
@@ -3680,6 +3743,7 @@ function renderFicha(name){
     </div>
   `;
 
+  viPintarMinis();
   renderPed4(a.nombre);
   if(fichaPedOpen && pedOvNombre !== SIM_NOMBRE){ pedOvNombre = a.nombre; document.body.style.overflow = 'hidden'; renderPedAnalisis(); }
 
@@ -4624,6 +4688,7 @@ function crConfirmarNacimiento(){
   c.cria = cria;
   c.fReal = kinship(c.padre, c.madre);
   crSave();
+  if(edAltasDeCrias()) edSincronizarPronto();
   crCerrarModalNacimiento();
 
   // El hato cambió: se recalcula todo el tablero.
@@ -4645,6 +4710,10 @@ function crEliminarCria(id){
   if(iP >= 0) PEDIGREE_INDEX.splice(iP,1);
   PARENTS_INDEX.delete(k);
   crInvalidarCaches();
+  if(edDB.animales[k] && edDB.animales[k].estado !== 'borrado'){
+    edDB.animales[k] = { nombre: edDB.animales[k].nombre, estado:'borrado', campos:{}, ts:Date.now(), subido:false };
+    edSave(); edSincronizarPronto();
+  }
   c.estado = 'GESTANTE'; c.cria = null; c.fReal = null;
   crSave();
   renderPanel(); renderInventario(); renderAnalisis(); renderReproductores(); renderPrograma();
@@ -4850,6 +4919,7 @@ function crTarjeta(c){
     ${c.estado === 'NACIDO' && c.cria ? `
       <div class="cr-cria">
         <div class="cr-cria-head">Cría registrada: <b>${crEsc(c.cria.nombre)}</b></div>
+        <div style="margin:8px 0;"><button class="btn ghost" data-n="${crAttr(c.cria.nombre)}" onclick="openFicha(this.dataset.n);document.getElementById('fichaVideos').scrollIntoView({block:'center'})">🎥 Videos de la cría</button></div>
         <div class="cr-stats">
           <div><span class="l">Sexo</span><span class="v">${sexoLabel(c.cria.sexo)}</span></div>
           <div><span class="l">Nacimiento</span><span class="v">${crFmt(c.cria.fechaNac)}</span></div>
@@ -5549,7 +5619,7 @@ function edGuardarConfig(){
   edSaveCfg();
   document.getElementById('edCfgToken').value = '';
   edPintarSync();
-  edSincronizar({manual:true});
+  edSincronizar({manual:true}).then(viSincronizar);
 }
 function edOlvidarToken(){
   if(!edCfg.token){ crToast('Este dispositivo no tiene llave guardada.'); return; }
@@ -5581,7 +5651,7 @@ function edHace(ts){
 }
 function edPintarSync(){
   const box = document.getElementById('edSyncEstado'); if(!box) return;
-  const pend = edPendientes().length;
+  const pend = edPendientes().length + viPendientes().length;
   let cls = '', txt = '';
   if(!edCfg.token){
     cls = 'local';
@@ -5612,7 +5682,7 @@ function edPintarSync(){
     : '<div style="padding:16px;color:var(--cuero-700);font-size:13px;text-align:center;">Todavía no hay cambios hechos desde la app.</div>';
 }
 function edPintarIndicadores(){
-  const n = edPendientes().length;
+  const n = edPendientes().length + viPendientes().length;
   document.querySelectorAll('.ed-pend').forEach(el=>el.textContent = n ? String(n) : '');
   if(document.getElementById('edSyncModal') && document.getElementById('edSyncModal').classList.contains('open')) edPintarSync();
 }
@@ -5977,28 +6047,426 @@ function exLeerListado(XLSX, wb){
   return { animales: hato, pedigri, finHato: fin };
 }
 
+// =====================================================================
+// VIDEOS POR ANIMAL — del nacimiento en adelante
+//
+// Cada video se guarda primero en el dispositivo (IndexedDB, funciona sin
+// señal) y, si hay llave de GitHub, se sube a la carpeta videos/ del
+// repositorio. videos.json lleva la lista: animal, fecha, etapa y nota.
+// Al juntar dos dispositivos gana el cambio más reciente de cada video.
+// =====================================================================
+const VI_KEY = 'elrevuelo_videos_v1';
+const VI_LISTA = 'videos.json';
+const VI_MAX = 45 * 1024 * 1024;
+const VI_ETAPAS = ['Nacimiento','Cría al pie','Destete','Levante','Amanse y arranque','Entrenamiento','Feria o exposición','Reproducción','Otro'];
+
+let viDB = {};              // id -> {id, animal, archivo, poster, fecha, etapa, nota, tam, ts, subido, borrado}
+let viError = '';
+let viProgreso = {};        // id -> 0..100
+let viEnCurso = null, viRepetir = false;
+let viURLs = {};            // id -> {video, poster} con blobs de este dispositivo
+let viElegido = null;       // archivo escogido en el formulario
+let viListaActual = [], viIndice = 0;
+
+function viLoad(){ try{ const p = JSON.parse(crRawGet(VI_KEY) || 'null'); if(p && p.videos) viDB = p.videos; }catch(e){ console.warn('Videos', e); } }
+function viSave(){ crRawSet(VI_KEY, JSON.stringify({ version:1, videos:viDB })); }
+function viPendientes(){ return Object.values(viDB).filter(v=>!v.subido); }
+function viDe(nombre){
+  const k = normKey(nombre);
+  return Object.values(viDB).filter(v=>!v.borrado && normKey(v.animal)===k)
+    .sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)) || (a.creado||0)-(b.creado||0));
+}
+
+// --- Archivos guardados en el dispositivo ---
+let viIdbP = null;
+function viIdb(){
+  return viIdbP || (viIdbP = new Promise((ok,mal)=>{
+    const r = indexedDB.open('elrevuelo_videos', 1);
+    r.onupgradeneeded = ()=>r.result.createObjectStore('archivos');
+    r.onsuccess = ()=>ok(r.result);
+    r.onerror = ()=>{ viIdbP = null; mal(r.error); };
+  }));
+}
+async function viArchivo(modo, fn){
+  const db = await viIdb();
+  return new Promise((ok,mal)=>{
+    const t = db.transaction('archivos', modo); const r = fn(t.objectStore('archivos'));
+    t.oncomplete = ()=>ok(r.result); t.onerror = t.onabort = ()=>mal(t.error || new Error('almacenamiento'));
+  });
+}
+const viLeer = id => viArchivo('readonly', s=>s.get(id));
+const viGuardarArchivo = (id,v) => viArchivo('readwrite', s=>s.put(v,id));
+const viQuitarArchivo = id => viArchivo('readwrite', s=>s.delete(id));
+async function viUrlsLocales(id){
+  if(viURLs[id]) return viURLs[id];
+  try{
+    const f = await viLeer(id); if(!f) return null;
+    return viURLs[id] = { video: URL.createObjectURL(new Blob([f.video], {type:f.tipo || 'video/mp4'})),
+                          poster: f.poster ? URL.createObjectURL(new Blob([f.poster], {type:'image/jpeg'})) : null };
+  }catch(e){ return null; }
+}
+
+// --- Fechas y edades ---
+function viHoy(d){ d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function viEdad(nac, fecha){
+  if(!nac || !fecha) return '';
+  const a = String(nac).slice(0,10), b = String(fecha).slice(0,10);
+  const dias = crDaysBetween(a, b);
+  if(!(dias >= 0)) return '';
+  if(dias === 0) return 'Recién nacido';
+  if(dias < 60) return dias + (dias===1 ? ' día' : ' días');
+  const [y1,m1,d1] = a.split('-').map(Number), [y2,m2,d2] = b.split('-').map(Number);
+  const m = (y2-y1)*12 + (m2-m1) - (d2<d1 ? 1 : 0);
+  if(m < 24) return m + (m===1 ? ' mes' : ' meses');
+  const y = Math.floor(m/12), r = m%12;
+  return y + ' años' + (r ? ' y ' + r + (r===1 ? ' mes' : ' meses') : '');
+}
+function viEtapaSugerida(nac, fecha){
+  if(!nac) return 'Otro';
+  const d = crDaysBetween(String(nac).slice(0,10), fecha);
+  if(d < 0) return 'Otro';
+  return d <= 7 ? 'Nacimiento' : d <= 180 ? 'Cría al pie' : d <= 240 ? 'Destete' : d <= 900 ? 'Levante' : 'Entrenamiento';
+}
+function viFechaArchivo(f){
+  const hoy = viHoy();
+  const m = String(f.name||'').match(/(20\d{2})[-_]?(0[1-9]|1[0-2])[-_]?(0[1-9]|[12]\d|3[01])/);   // VID-20261226-WA0002
+  if(m){ const s = m[1]+'-'+m[2]+'-'+m[3]; if(s <= hoy) return s; }
+  if(f.lastModified){ const s = viHoy(new Date(f.lastModified)); if(s <= hoy) return s; }
+  return hoy;
+}
+function viMB(n){ return (n/1048576).toFixed(1).replace('.',',') + ' MB'; }
+
+// --- Sección en la ficha ---
+function viSeccionHtml(a){
+  const lista = viDe(a.nombre);
+  return `<div class="vi-seccion"><div class="section-label" id="fichaVideos">Videos y evolución ${lista.length ? `<span style="font-size:13px;font-weight:600;color:var(--cuero-700);font-family:var(--sans);">(${lista.length})</span>` : ''}</div>
+    ${lista.length ? `<div class="vi-tira">${lista.map((v,i)=>`
+      <button class="vi-tarjeta" data-i="${i}" onclick="viVer(currentFichaAnimal, +this.dataset.i)" aria-label="Ver video: ${crAttr(v.etapa)}, ${crFmt(v.fecha)}">
+        <span class="vi-mini"><img data-vi="${crAttr(v.id)}" alt="" hidden><span class="vi-play">▶</span></span>
+        <b>${crEsc(v.etapa)}</b>
+        <span>${crEsc(viEdad(a.fecha_nac, v.fecha) || crFmt(v.fecha))}</span>
+        <span class="vi-est" data-est="${crAttr(v.id)}">${viEstadoTxt(v)}</span>
+      </button>`).join('')}</div>`
+      : '<p style="font-size:13px;color:var(--cuero-700);margin:0;">Todavía no hay videos. Agrega el del nacimiento y luego uno cada cierto tiempo para ver cómo evoluciona.</p>'}
+    <div class="ed-btns"><button class="btn" onclick="viAbrirForm(currentFichaAnimal)">🎥 Agregar video</button></div></div>`;
+}
+function viBotonTxt(nombre){ const n = viDe(nombre).length; return n ? '▶ Ver videos (' + n + ')' : '🎥 Agregar video'; }
+// Botón de la parte de arriba de la ficha: abre el video más reciente, o el formulario si no hay.
+function viDesdeFicha(){ const n = viDe(currentFichaAnimal).length; if(n) viVer(currentFichaAnimal, n-1); else viAbrirForm(currentFichaAnimal); }
+function viEstadoTxt(v){
+  if(v.subido) return '';
+  if(viProgreso[v.id] != null) return 'Subiendo ' + viProgreso[v.id] + ' %';
+  if(!edCfg.token) return 'Solo en este dispositivo';
+  return viError ? 'No se pudo subir' : 'Esperando para subir';
+}
+function viPintarEstados(){
+  document.querySelectorAll('[data-est]').forEach(el=>{ const v = viDB[el.dataset.est]; if(v) el.textContent = viEstadoTxt(v); });
+}
+function viPintarMinis(){
+  document.querySelectorAll('img[data-vi]').forEach(async img=>{
+    const v = viDB[img.dataset.vi]; if(!v) return;
+    const loc = await viUrlsLocales(v.id);
+    const src = (loc && loc.poster) || (v.subido && v.poster) || null;
+    if(!src) return;
+    img.onload = ()=>{ img.hidden = false; };
+    img.src = src;
+  });
+}
+function viRefrescar(){
+  if(currentFichaAnimal){
+    const sec = document.querySelector('#fichaContent .vi-seccion'), a = getFichaAnimal(currentFichaAnimal);
+    if(sec && a){ sec.outerHTML = viSeccionHtml(a); viPintarMinis(); document.getElementById('fichaVerVideos').textContent = viBotonTxt(a.nombre); }
+  }
+  edPintarIndicadores();
+}
+
+// --- Formulario ---
+function viAbrirForm(nombre, id){
+  const a = getFichaAnimal(nombre); if(!a) return;
+  const v = id ? viDB[id] : null;
+  viElegido = null;
+  const g = x=>document.getElementById(x);
+  g('viId').value = id || ''; g('viAnimal').value = a.nombre;
+  g('viTitulo').textContent = (v ? 'Editar video de ' : 'Agregar video de ') + a.nombre;
+  g('viArchivoCampo').style.display = v ? 'none' : '';
+  g('viArchivoTxt').textContent = 'Elegir video';
+  g('viInput').value = '';
+  g('viFecha').value = v ? v.fecha : viHoy(); g('viFecha').max = viHoy();
+  g('viEtapa').innerHTML = VI_ETAPAS.map(e=>`<option>${e}</option>`).join('');
+  g('viEtapa').value = v ? v.etapa : viEtapaSugerida(a.fecha_nac, viHoy());
+  g('viNota').value = v ? (v.nota||'') : '';
+  g('viError').textContent = '';
+  g('viPublico').textContent = edCfg.token
+    ? 'El tablero es público: cualquiera que tenga el link podrá ver este video.'
+    : 'Este dispositivo no tiene llave de GitHub: el video quedará solo aquí hasta que la agregues en «Datos y sincronización».';
+  g('viGuardar').disabled = false; g('viGuardar').textContent = 'Guardar';
+  viEdadForm();
+  g('viModal').classList.add('open');
+}
+function viCerrarForm(){ document.getElementById('viModal').classList.remove('open'); viElegido = null; }
+function viEdadForm(){
+  const a = getFichaAnimal(document.getElementById('viAnimal').value);
+  const e = a ? viEdad(a.fecha_nac, document.getElementById('viFecha').value) : '';
+  document.getElementById('viEdad').textContent = e ? 'Edad en el video: ' + e.toLowerCase() : '';
+}
+function viCambioFecha(){
+  const a = getFichaAnimal(document.getElementById('viAnimal').value);
+  if(a && !document.getElementById('viId').value) document.getElementById('viEtapa').value = viEtapaSugerida(a.fecha_nac, document.getElementById('viFecha').value);
+  viEdadForm();
+}
+function viElegir(ev){
+  const f = ev.target.files && ev.target.files[0]; if(!f) return;
+  const err = document.getElementById('viError'); err.textContent = '';
+  viElegido = null;
+  document.getElementById('viArchivoTxt').textContent = 'Elegir video';
+  if(!/^video\//.test(f.type) && !/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name)){ err.textContent = 'Ese archivo no es un video.'; return; }
+  if(f.size > VI_MAX){ err.textContent = 'El video pesa ' + viMB(f.size) + ' y el máximo es 45 MB. Recórtalo, o envíatelo por WhatsApp y usa esa copia, que queda más liviana.'; return; }
+  viElegido = f;
+  document.getElementById('viArchivoTxt').textContent = '✓ ' + viMB(f.size) + ' · cambiar';
+  document.getElementById('viFecha').value = viFechaArchivo(f);
+  viCambioFecha();
+}
+// Miniatura: un cuadro del comienzo del video. Si el formato no se deja leer, queda sin miniatura.
+function viHacerPoster(blob){
+  return new Promise(ok=>{
+    const url = URL.createObjectURL(blob), el = document.createElement('video');
+    let listo = false;
+    const fin = b=>{ if(listo) return; listo = true; clearTimeout(t); URL.revokeObjectURL(url); el.removeAttribute('src'); ok(b); };
+    const t = setTimeout(()=>fin(null), 9000);
+    el.muted = true; el.playsInline = true; el.preload = 'auto';
+    el.onerror = ()=>fin(null);
+    el.onloadeddata = ()=>{ el.currentTime = Math.min(0.6, (el.duration||1)/2); };
+    el.onseeked = ()=>{
+      try{
+        const e = Math.min(1, 360/Math.max(1, el.videoWidth)), c = document.createElement('canvas');
+        c.width = Math.round(el.videoWidth*e); c.height = Math.round(el.videoHeight*e);
+        c.getContext('2d').drawImage(el, 0, 0, c.width, c.height);
+        c.toBlob(async b=>fin(b ? await b.arrayBuffer() : null), 'image/jpeg', 0.7);
+      }catch(x){ fin(null); }
+    };
+    el.src = url; el.load();
+  });
+}
+async function viGuardar(){
+  const g = x=>document.getElementById(x), err = g('viError'); err.textContent = '';
+  const id0 = g('viId').value, fecha = g('viFecha').value, etapa = g('viEtapa').value, notaV = g('viNota').value.trim() || null;
+  if(!fecha || fecha > viHoy()){ err.textContent = 'Revisa la fecha del video.'; return; }
+  if(id0){
+    Object.assign(viDB[id0], { fecha, etapa, nota:notaV, ts:Date.now(), subido:false });
+    viSave(); viCerrarForm(); viRefrescar(); viSincronizar(); return;
+  }
+  const f = viElegido, animal = g('viAnimal').value;
+  if(!f){ err.textContent = 'Elige el video.'; return; }
+  const btn = g('viGuardar'); btn.disabled = true; btn.textContent = 'Guardando…';
+  try{
+    const buf = await f.arrayBuffer();
+    const ext = (String(f.name||'').match(/\.(mp4|mov|m4v|webm|3gp)$/i) || [])[1] || (/quicktime/.test(f.type) ? 'mov' : /webm/.test(f.type) ? 'webm' : 'mp4');
+    const tipo = f.type || 'video/mp4';
+    const poster = await viHacerPoster(new Blob([buf], {type:tipo}));
+    const id = 'v' + crId().slice(1);
+    const base = 'videos/' + normKey(animal).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '-' + fecha + '-' + id;
+    await viGuardarArchivo(id, { video:buf, tipo, poster });
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+    const ahora = Date.now();
+    viDB[id] = { id, animal, archivo: base + '.' + ext.toLowerCase(), poster: poster ? base + '.jpg' : null, fecha, etapa, nota:notaV, tam:f.size, creado:ahora, ts:ahora, subido:false };
+    viSave(); viCerrarForm(); viRefrescar();
+    crToast('Video guardado.' + (edCfg.token ? (navigator.onLine ? ' Se está subiendo; deja la app abierta un momento.' : ' Se sube solo cuando vuelva la señal.') : ' Quedó en este dispositivo.'));
+    viSincronizar();
+  }catch(e){
+    console.warn('Guardar video', e);
+    err.textContent = 'No se pudo guardar el video en este dispositivo. Revisa que haya espacio libre y que no estés en modo privado.';
+    btn.disabled = false; btn.textContent = 'Guardar';
+  }
+}
+
+// --- Reproductor ---
+function viVer(nombre, i){ viListaActual = viDe(nombre).map(v=>v.id); viIndice = i; document.getElementById('viVisor').classList.add('open'); document.body.style.overflow = 'hidden'; viMostrar(); }
+async function viMostrar(){
+  const v = viDB[viListaActual[viIndice]]; if(!v){ viCerrarVisor(); return; }
+  const a = getFichaAnimal(v.animal), el = document.getElementById('viVideo'), av = document.getElementById('viVisorAviso');
+  el.pause(); el.removeAttribute('src'); av.textContent = '';
+  document.getElementById('viVisorTit').textContent = v.animal;
+  document.getElementById('viVisorSub').textContent = [v.etapa, a && viEdad(a.fecha_nac, v.fecha), crFmt(v.fecha)].filter(Boolean).join(' · ');
+  document.getElementById('viVisorNota').textContent = v.nota || '';
+  document.getElementById('viPos').textContent = (viIndice+1) + ' de ' + viListaActual.length;
+  document.getElementById('viAnt').disabled = viIndice === 0;
+  document.getElementById('viSig').disabled = viIndice === viListaActual.length-1;
+  const loc = await viUrlsLocales(v.id);
+  if(viListaActual[viIndice] !== v.id) return;
+  if(!loc && !v.subido){ av.textContent = 'Este video no está en este dispositivo.'; return; }
+  el.onerror = ()=>{
+    if(!el.getAttribute('src')) return;
+    av.textContent = loc ? 'Este dispositivo no puede reproducir el formato del video.'
+      : !navigator.onLine ? 'Sin señal. Este video se ve con internet.'
+      : Date.now() - v.ts < 600000 ? 'El video se acaba de subir y se está publicando. Vuelve a intentar en un par de minutos.'
+      : 'No se pudo cargar el video. Puede ser la conexión o el formato.';
+  };
+  el.src = loc ? loc.video : v.archivo;
+  const p = el.play(); if(p) p.catch(()=>{});
+}
+function viMover(d){ const n = viIndice + d; if(n < 0 || n >= viListaActual.length) return; viIndice = n; viMostrar(); }
+function viCerrarVisor(){
+  const el = document.getElementById('viVideo'); el.pause(); el.removeAttribute('src'); el.load();
+  document.getElementById('viVisor').classList.remove('open'); document.body.style.overflow = '';
+}
+function viEditarActual(){ const v = viDB[viListaActual[viIndice]]; viCerrarVisor(); if(v) viAbrirForm(v.animal, v.id); }
+function viBorrarActual(){
+  const v = viDB[viListaActual[viIndice]]; if(!v) return;
+  if(!confirm('¿Eliminar este video de ' + v.animal + ' (' + v.etapa + ', ' + crFmt(v.fecha) + ')?\n\nSe quita de todos tus dispositivos.')) return;
+  viCerrarVisor();
+  viDB[v.id] = Object.assign({}, v, { borrado:true, ts:Date.now(), subido:false });
+  viSave(); viQuitarLocal(v.id); viRefrescar(); viSincronizar();
+}
+function viQuitarLocal(id){
+  if(viURLs[id]){ URL.revokeObjectURL(viURLs[id].video); if(viURLs[id].poster) URL.revokeObjectURL(viURLs[id].poster); delete viURLs[id]; }
+  viQuitarArchivo(id).catch(()=>{});
+}
+
+// --- Sincronización: todo lo pendiente entra en un solo commit ---
+function viApi(ruta){ return `https://api.github.com/repos/${encodeURIComponent(edCfg.owner)}/${encodeURIComponent(edCfg.repo)}/${ruta}`; }
+async function viPedir(ruta, metodo, cuerpo){
+  const r = await fetch(viApi(ruta), { method: metodo || 'GET', cache:'no-store', headers: Object.assign(cuerpo ? {'Content-Type':'application/json'} : {}, edHeaders()), body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  if(!r.ok) throw Object.assign(new Error(ruta.split('?')[0] + ' ' + r.status), { codigo:r.status });
+  return r.json();
+}
+function viB64(buf){
+  return new Promise((ok,mal)=>{ const fr = new FileReader(); fr.onload = ()=>ok(String(fr.result).split(',')[1] || ''); fr.onerror = ()=>mal(fr.error); fr.readAsDataURL(new Blob([buf])); });
+}
+function viSubirBlob(b64, alAvanzar){
+  return new Promise((ok,mal)=>{
+    const x = new XMLHttpRequest();
+    x.open('POST', viApi('git/blobs'));
+    Object.entries(edHeaders()).forEach(([k,v])=>x.setRequestHeader(k,v));
+    x.setRequestHeader('Content-Type','application/json');
+    if(alAvanzar) x.upload.onprogress = e=>{ if(e.lengthComputable) alAvanzar(Math.min(99, Math.round(e.loaded/e.total*100))); };
+    x.onload = ()=>{ if(x.status === 201) ok(JSON.parse(x.responseText).sha); else mal(Object.assign(new Error('blob ' + x.status), {codigo:x.status})); };
+    x.onerror = ()=>mal(new Error('red'));
+    x.send(JSON.stringify({ content:b64, encoding:'base64' }));
+  });
+}
+async function viListaEn(ref){
+  const r = await fetch(viApi('contents/' + VI_LISTA + '?ref=' + encodeURIComponent(ref) + '&t=' + Date.now()), { cache:'no-store', headers: Object.assign(edHeaders(), {'Accept':'application/vnd.github.raw+json'}) });
+  if(r.status === 404) return {};
+  if(!r.ok) throw Object.assign(new Error('lista ' + r.status), { codigo:r.status });
+  return (await r.json()).videos || {};
+}
+function viMezclar(remoto){
+  let cambio = false;
+  Object.entries(remoto).forEach(([id,r])=>{
+    const l = viDB[id];
+    if(!l || (r.ts||0) > (l.ts||0)){ viDB[id] = Object.assign({}, r, {subido:true}); if(r.borrado) viQuitarLocal(id); cambio = true; }
+    else if((r.ts||0) === (l.ts||0) && !l.subido){ l.subido = true; cambio = true; }
+  });
+  if(cambio){ viSave(); viRefrescar(); }
+}
+function viSincronizar(){
+  if(viEnCurso){ viRepetir = true; return viEnCurso; }
+  if(!navigator.onLine) return Promise.resolve();
+  viEnCurso = viSincronizar_().catch(e=>{
+    console.warn('Videos', e);
+    viError = (e.codigo === 401 || e.codigo === 403) ? 'GitHub no aceptó la llave para subir el video. Revísala en «Datos y sincronización».' : 'El video no se pudo subir. Sigue guardado aquí y se reintenta solo.';
+    if(viPendientes().length) crToast(viError);
+  }).finally(()=>{
+    viEnCurso = null; viProgreso = {}; viPintarEstados(); edPintarIndicadores();
+    if(viRepetir){ viRepetir = false; viSincronizar(); }
+  });
+  return viEnCurso;
+}
+async function viSincronizar_(){
+  if(!edCfg.token){
+    const r = await fetch(VI_LISTA + '?t=' + Date.now(), { cache:'no-store' });
+    if(r.ok) viMezclar((await r.json()).videos || {});
+    return;
+  }
+  const rama = edCfg.branch || 'main';
+  viMezclar(await viListaEn(rama));
+  if(!viPendientes().length){ viError = ''; return; }
+  viError = '';
+  const subidos = {};       // id -> {video, poster}: shas de los archivos ya enviados
+  for(let intento=0; intento<4; intento++){
+    const cabeza = (await viPedir('git/ref/heads/' + encodeURIComponent(rama) + '?t=' + Date.now())).object.sha;
+    const remoto = await viListaEn(cabeza);
+    viMezclar(remoto);
+    const pend = viPendientes(), arbol = [], enviados = [];
+    for(const v of pend){
+      const r = remoto[v.id];
+      if(v.borrado){
+        if(r && !r.borrado) [r.archivo, r.poster].filter(Boolean).forEach(p=>arbol.push({ path:p, mode:'100644', type:'blob', sha:null }));
+      } else if(!r){
+        if(!subidos[v.id]){
+          const f = await viLeer(v.id);
+          if(!f) continue;   // el archivo ya no está en este dispositivo: no se publica una entrada rota
+          viProgreso[v.id] = 0; viPintarEstados();
+          const video = await viSubirBlob(await viB64(f.video), n=>{ viProgreso[v.id] = n; viPintarEstados(); });
+          subidos[v.id] = { video, poster: f.poster ? await viSubirBlob(await viB64(f.poster)) : null };
+        }
+        if(viDB[v.id].borrado) continue;
+        arbol.push({ path:v.archivo, mode:'100644', type:'blob', sha:subidos[v.id].video });
+        if(subidos[v.id].poster && v.poster) arbol.push({ path:v.poster, mode:'100644', type:'blob', sha:subidos[v.id].poster });
+      }
+      enviados.push([v.id, viDB[v.id].ts]);
+    }
+    if(!enviados.length) return;
+    const lista = Object.assign({}, remoto);
+    enviados.forEach(([id])=>{ const c = Object.assign({}, viDB[id]); delete c.subido; lista[id] = c; });
+    arbol.push({ path:VI_LISTA, mode:'100644', type:'blob', content: JSON.stringify({ version:1, actualizado:new Date().toISOString(), videos:lista }, null, 1) });
+    const base = await viPedir('git/commits/' + cabeza);
+    const tree = await viPedir('git/trees', 'POST', { base_tree: base.tree.sha, tree: arbol });
+    const nombres = [...new Set(enviados.map(([id])=>viDB[id].animal))];
+    const commit = await viPedir('git/commits', 'POST', { message:'App: videos de ' + nombres.slice(0,4).join(', '), tree: tree.sha, parents:[cabeza] });
+    try{ await viPedir('git/refs/heads/' + encodeURIComponent(rama), 'PATCH', { sha: commit.sha, force:false }); }
+    catch(e){ if(e.codigo === 409 || e.codigo === 422){ await new Promise(r=>setTimeout(r, 700)); continue; } throw e; }  // otro dispositivo guardó justo ahora
+    enviados.forEach(([id,ts])=>{ if(viDB[id].ts === ts) viDB[id].subido = true; else viRepetir = true; });
+    viSave(); viProgreso = {}; viRefrescar();
+    const total = Object.values(viDB).filter(v=>!v.borrado).reduce((s,v)=>s+(v.tam||0), 0);
+    crToast(total > 800*1048576 ? 'Videos subidos. Ojo: ya suman ' + viMB(total) + ' y GitHub recomienda no pasar de 1 GB.' : 'Videos al día. En un par de minutos se ven en tus otros dispositivos.');
+    return;
+  }
+  throw new Error('conflicto');
+}
+
+// Las crías que entran por «Registrar nacimiento» vivían solo en el
+// dispositivo donde se reportó el parto. Se pasan también a cambios.json
+// para que la cría (y sus videos) aparezca en todos.
+function edAltasDeCrias(){
+  let n = 0;
+  crDB.crias.forEach(c=>{
+    const k = normKey(c.nombre), a = BY_NAME.get(k), previo = edDB.animales[k];
+    if(!a || !a._nuevaCria || (previo && previo.estado !== 'editado')) return;
+    const campos = {}; ED_CAMPOS.forEach(x=>campos[x] = a[x] === undefined ? null : a[x]);
+    if(campos.fecha_nac && String(campos.fecha_nac).length === 10) campos.fecha_nac += 'T00:00:00';
+    if(previo) Object.assign(campos, previo.campos);
+    edDB.animales[k] = { nombre:c.nombre, estado:'nuevo', campos, ts:Date.now(), subido:false };
+    n++;
+  });
+  if(n) edSave();
+  return n;
+}
+
 // ---------------------------------------------------------------------
 // Arranque
 // ---------------------------------------------------------------------
 edLoad();
+viLoad();
 edAltasIniciales();
+edAltasDeCrias();
 edAplicarTodo();
 edConstruirForm();
 document.getElementById('edNombre').addEventListener('input', edAlEscribirNombre);
 document.getElementById('edPadre').addEventListener('change', edAvisoPadres);
 document.getElementById('edMadre').addEventListener('change', edAvisoPadres);
-['edModal','edSyncModal','exModal'].forEach(id=>{
+['edModal','edSyncModal','exModal','viModal'].forEach(id=>{
   const m = document.getElementById(id);
   m.addEventListener('click', ev=>{ if(ev.target === m) m.classList.remove('open'); });
 });
 document.addEventListener('keydown', ev=>{
-  if(ev.key === 'Escape'){ edCerrar(); edCerrarSync(); if(document.getElementById('exModal').classList.contains('open')) exCerrar(); }
+  if(ev.key === 'Escape'){ viCerrarForm(); if(document.getElementById('viVisor').classList.contains('open')) viCerrarVisor(); edCerrar(); edCerrarSync(); if(document.getElementById('exModal').classList.contains('open')) exCerrar(); }
 });
-window.addEventListener('online', ()=>edSincronizar({}));
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ edSincronizar({}); exRevisarRemoto(); } });
+window.addEventListener('online', ()=>{ edSincronizar({}).then(viSincronizar); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible'){ edSincronizar({}).then(viSincronizar); exRevisarRemoto(); } });
 window.edAbrirNuevo = edAbrirNuevo; window.edAbrirEditar = edAbrirEditar; window.edAbrirSync = edAbrirSync;
 window.exElegirArchivo = exElegirArchivo; window.exAplicar = exAplicar; window.exCerrar = exCerrar;
-setTimeout(()=>{ edPintarIndicadores(); edSincronizar({}); }, 400);
+setTimeout(()=>{ edPintarIndicadores(); edSincronizar({}).then(viSincronizar); }, 400);
 setTimeout(exRevisarRemoto, 1500);
 try{ const av = sessionStorage.getItem('elrevuelo_aviso'); if(av){ sessionStorage.removeItem('elrevuelo_aviso'); setTimeout(()=>crToast(av), 300); } }catch(e){}
 

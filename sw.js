@@ -11,7 +11,7 @@
    descartar la copia vieja y bajar la nueva.
    --------------------------------------------------------------------- */
 
-const VERSION = 'v26';
+const VERSION = 'v27';
 const CACHE = 'el-revuelo-' + VERSION;
 
 // Lo que se guarda de entrada. Si alguno no existe (por ejemplo porque
@@ -61,7 +61,11 @@ self.addEventListener('fetch', evento => {
 
   // Los cambios hechos desde la app (cambios.json) nunca se sirven de la
   // copia guardada: siempre se piden a la red para ver lo último.
-  if (url.pathname.endsWith('/cambios.json') || url.pathname.endsWith('/datos.json')) return;
+  if (url.pathname.endsWith('/cambios.json') || url.pathname.endsWith('/datos.json') || url.pathname.endsWith('/videos.json')) return;
+
+  // Los videos los pide el navegador por pedazos y pesan mucho: van directo a
+  // la red. Las miniaturas (.jpg) sí se guardan, para verlas sin señal.
+  if(/\/videos\/.+\.(mp4|mov|m4v|webm|3gp)$/i.test(url.pathname)) return;
 
   // La página principal: se intenta la red primero para que las
   // correcciones lleguen apenas hay señal, con la copia guardada como
