@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-26T15:21:15Z",
+ "actualizado": "2026-12-28T18:20:32.000Z",
  "videos": {
   "v20261226n0": {
    "id": "v20261226n0",
@@ -103,6 +103,19 @@
    "tam": 4919698,
    "creado": 1798298473908,
    "ts": 1798299620305,
+   "sinFecha": true
+  },
+  "v20261228n0": {
+   "id": "v20261228n0",
+   "animal": "ESTAMPA DE SIBERIA",
+   "archivo": "videos/estampa-de-siberia-2026-12-28-v20261228n0.mp4",
+   "poster": "videos/estampa-de-siberia-2026-12-28-v20261228n0.jpg",
+   "fecha": "2026-12-28",
+   "etapa": "Entrenamiento",
+   "nota": null,
+   "tam": 9263734,
+   "creado": 1798482032850,
+   "ts": 1798482032850,
    "sinFecha": true
   }
  }

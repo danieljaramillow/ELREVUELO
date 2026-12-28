@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-26T15:38:39.723Z",
+ "actualizado": "2026-12-28T18:20:32.000Z",
  "animales": {
   "TRUEQUE DEL REVUELO": {
    "nombre": "TRUEQUE DEL REVUELO",
@@ -85,6 +85,34 @@
     "calif_final": null
    },
    "ts": 1798299518875
+  },
+  "ESTAMPA DE SIBERIA": {
+   "nombre": "ESTAMPA DE SIBERIA",
+   "estado": "referencia",
+   "campos": {
+    "fecha_nac": null,
+    "raza": null,
+    "sexo": "H",
+    "padre": "DA VINCI DE SIBERIA",
+    "madre": "FINA ESTAMPA DE SANTA MARIA DEL RIO",
+    "activo": null,
+    "registro": null,
+    "comentario": null,
+    "pulimento": null,
+    "elasticidad": null,
+    "manos": null,
+    "rapidez": null,
+    "temp": null,
+    "brio": null,
+    "caract": null,
+    "conf_rasgo": null,
+    "tamano": null,
+    "aplomo": null,
+    "calif_conf": null,
+    "calif_paso": null,
+    "calif_final": null
+   },
+   "ts": 1798482032850
   }
  }
 }

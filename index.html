@@ -1392,7 +1392,7 @@ function animalesReferencia(){
     if(!m.has(k)) m.set(k, {nombre:n.trim(), sexo:null, raza:null, fecha_nac:null, activo:'REFERENCIA', _ref:true, ...getParents(n)});
     if(sexo && !m.get(k).sexo) m.get(k).sexo = sexo;
   };
-  PEDIGREE_INDEX.forEach(p=>{ poner(p.nombre); poner(p.padre,'M'); poner(p.madre,'H'); });
+  PEDIGREE_INDEX.forEach(p=>{ poner(p.nombre, p.sexo); poner(p.padre,'M'); poner(p.madre,'H'); });
   RAW.forEach(p=>{ poner(p.padre,'M'); poner(p.madre,'H'); });
   return [...m.values()];
 }
@@ -2913,7 +2913,7 @@ function criasDe(name){
     if(!ck || vistos.has(ck) || BY_NAME.has(ck)) return;
     if(normKey(r.padre)===k || normKey(r.madre)===k){
       vistos.add(ck);
-      out.push({nombre:r.nombre, sexo:null, fecha_nac:null, padre:r.padre, madre:r.madre,
+      out.push({nombre:r.nombre, sexo:r.sexo||null, fecha_nac:null, padre:r.padre, madre:r.madre,
         calif_final:null, estado:'REFERENCIA', enHato:false});
     }
   });
@@ -5312,12 +5312,23 @@ function edSetPadres(nombre, padre, madre){
 function edAplicarUno(k, e){
   const a = BY_NAME.get(k);
   if(e.estado === 'borrado'){
+    const pr = PARENTS_INDEX.get(k);
+    if(!a && pr && pr._edRef){ PEDIGREE_INDEX.splice(PEDIGREE_INDEX.indexOf(pr),1); PARENTS_INDEX.delete(k); }
     if(a && a._edNuevo){
       const i = RAW.indexOf(a); if(i >= 0) RAW.splice(i,1);
       BY_NAME.delete(k);
       const iP = PEDIGREE_INDEX.findIndex(p=>normKey(p.nombre)===k && p._edNuevo);
       if(iP >= 0){ PEDIGREE_INDEX.splice(iP,1); PARENTS_INDEX.delete(k); }
     }
+    return;
+  }
+  // Animal agregado solo como referencia: entra a la base de pedigrí, no al hato.
+  // Si el Excel ya lo trae en el inventario, vale el Excel.
+  if(e.estado === 'referencia'){
+    if(a) return;
+    let p = PARENTS_INDEX.get(k);
+    if(!p){ p = { nombre:e.nombre, origen:'referencia', _edNuevo:true, _edRef:true }; PEDIGREE_INDEX.push(p); PARENTS_INDEX.set(k, p); }
+    p.padre = e.campos.padre || p.padre || null; p.madre = e.campos.madre || p.madre || null; p.sexo = e.campos.sexo || null;
     return;
   }
   if(e.estado === 'revertido'){
@@ -5546,7 +5557,7 @@ function edBorrarActual(){
 
 function edDeshacer(k){
   const e = edDB.animales[k]; if(!e) return;
-  const esNuevo = e.estado === 'nuevo';
+  const esNuevo = e.estado === 'nuevo' || e.estado === 'referencia';
   const msg = esNuevo ? '¿Eliminar a ' + e.nombre + ', que fue agregado desde la app?'
                       : '¿Deshacer los cambios de ' + e.nombre + ' y volver a los datos del Excel?';
   if(!confirm(msg)) return;
@@ -5744,12 +5755,12 @@ function edPintarSync(){
   const lista = Object.entries(edDB.animales)
     .filter(([,e])=>e.estado !== 'revertido' && !(e.estado === 'borrado' && e.subido))
     .sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
-  const etiqueta = {nuevo:'Agregado', editado:'Editado', borrado:'Eliminado'};
+  const etiqueta = {nuevo:'Agregado', referencia:'Agregado como referencia', editado:'Editado', borrado:'Eliminado'};
   document.getElementById('edSyncLista').innerHTML = lista.length ? lista.map(([k,e])=>`
     <div class="ed-lista-item">
       <div class="nom"><b>${crEsc(e.nombre)}</b><span>${etiqueta[e.estado]||e.estado} · ${edHace(e.ts)}${e.subido ? '' : ' · sin subir'}</span></div>
       ${e.estado !== 'borrado' ? `<button class="btn ghost" data-n="${crAttr(e.nombre)}" onclick="edCerrarSync();openFicha(this.dataset.n)">Ver</button>
-      <button class="btn ghost" data-k="${crAttr(k)}" onclick="edDeshacer(this.dataset.k)">${e.estado==='nuevo' ? 'Eliminar' : 'Deshacer'}</button>` : ''}
+      <button class="btn ghost" data-k="${crAttr(k)}" onclick="edDeshacer(this.dataset.k)">${e.estado==='nuevo' || e.estado==='referencia' ? 'Eliminar' : 'Deshacer'}</button>` : ''}
     </div>`).join('')
     : '<div style="padding:16px;color:var(--cuero-700);font-size:13px;text-align:center;">Todavía no hay cambios hechos desde la app.</div>';
 }
@@ -5786,7 +5797,7 @@ function edImportarJSON(ev){
 }
 // Una fila por animal agregado o editado, para llevar los cambios al Excel maestro.
 function edExportarCSV(){
-  const filas = Object.values(edDB.animales).filter(e=>e.estado==='nuevo' || e.estado==='editado');
+  const filas = Object.values(edDB.animales).filter(e=>e.estado==='nuevo' || e.estado==='editado' || e.estado==='referencia');
   if(!filas.length){ alert('No hay animales agregados o editados desde la app.'); return; }
   const cols = [['nombre','NOMBRE'],['fecha_nac','FECHA NAC'],['raza','RAZA'],['sexo','SEXO'],['padre','PADRE'],['madre','MADRE'],
     ['registro','REGISTRO'],['activo','ACTIVO'],['comentario','COMENTARIO'],
@@ -5797,7 +5808,7 @@ function edExportarCSV(){
   filas.forEach(e=>{
     const a = getAnimal(e.nombre) || Object.assign({nombre:e.nombre}, e.campos);
     lineas.push(cols.map(([k])=>{
-      if(k==='_estado') return e.estado==='nuevo' ? 'AGREGADO' : 'EDITADO';
+      if(k==='_estado') return e.estado==='nuevo' ? 'AGREGADO' : e.estado==='referencia' ? 'REFERENCIA' : 'EDITADO';
       let v = a[k];
       if(k==='fecha_nac' && v){ const d = String(v).slice(0,10).split('-'); v = d[2]+'/'+d[1]+'/'+d[0]; }
       if(typeof v === 'number') v = String(Math.round(v*10000)/10000).replace('.',',');
