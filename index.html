@@ -128,6 +128,7 @@ p.view-desc{margin:0 0 22px;color:var(--cuero-700);font-size:13.5px;max-width:76
 .pl-txt{flex:1;min-width:0;}
 .pl-nom{display:block;font-weight:700;font-size:13.5px;color:var(--cuero-900);}
 .pl-sub{display:block;font-size:12px;color:var(--cuero-700);margin-top:2px;overflow-wrap:anywhere;}
+.pl-nota{font-weight:700;color:var(--cuero-900);}
 .pl-der{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11.5px;color:var(--cuero-700);}
 .pl-der b{color:var(--cuero-900);}
 .pl-vacio{padding:26px 16px;text-align:center;font-size:13px;color:var(--cuero-700);}
@@ -786,6 +787,10 @@ html.app body{padding-top:env(safe-area-inset-top,0px)}
       <div class="pill-toggle" id="panelCalifFilter">
         <span class="pill on" data-calif="all">Con o sin calificación</span>
         <span class="pill" data-calif="yes">Solo calificados</span>
+      </div>
+      <div class="pill-toggle" id="panelNotaFilter">
+        <span class="pill on" data-nota="all">Con o sin anotación</span>
+        <span class="pill" data-nota="boger">Anotación Boger</span>
       </div>
       <button class="btn ghost" id="panelResetFilters">Restablecer todos los filtros ×</button>
     </div>
@@ -2280,7 +2285,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
 // =====================================================================
 // PANEL GENERAL
 // =====================================================================
-let panelState = {estado:'ACTIVO', sexo:'all', raza:'all', coi:'all', calif:'all'};
+let panelState = {estado:'ACTIVO', sexo:'all', raza:'all', coi:'all', calif:'all', nota:'all'};
 
 // ---------------------------------------------------------------------
 // Gráficos SVG livianos (sin librerías externas) para el Panel General.
@@ -2363,7 +2368,7 @@ function renderPanelLista(animales){
     const padres = (a.padre || a.madre) ? `${a.padre||'—'} × ${a.madre||'—'}` : '';
     return titulo + `<button type="button" class="pl-item" data-name="${escHtml(a.nombre)}">
       <span class="sex-badge ${a.sexo||'na'}">${a.sexo||'·'}</span>
-      <span class="pl-txt"><span class="pl-nom">${escHtml(a.nombre)}</span>${datos?`<span class="pl-sub">${escHtml(datos)}</span>`:''}${padres?`<span class="pl-sub">${escHtml(padres)}</span>`:''}</span>
+      <span class="pl-txt"><span class="pl-nom">${escHtml(a.nombre)}</span>${datos?`<span class="pl-sub">${escHtml(datos)}</span>`:''}${padres?`<span class="pl-sub">${escHtml(padres)}</span>`:''}${a.comentario?`<span class="pl-sub pl-nota">${escHtml(a.comentario)}</span>`:''}</span>
       <span class="pl-der"><span class="status-chip" style="background:${col.bg};color:${col.fg};">F ${pct(f)}</span>${a.calif_final!=null?`<span>Calif. <b>${nota(a.calif_final)}</b></span>`:''}</span>
     </button>`;
   }).join('') || '<div class="pl-vacio">Ningún animal cumple estos filtros.</div>';
@@ -2392,11 +2397,12 @@ function renderPanel(){
   if(panelState.raza !== 'all') filtered = filtered.filter(a=>matchesRazaFilter(a.raza, panelState.raza));
   if(panelState.coi !== 'all') filtered = filtered.filter(a=>coiTag(inbreeding(a.nombre)).cls===panelState.coi);
   if(panelState.calif === 'yes') filtered = filtered.filter(a=>a.calif_final!=null);
+  if(panelState.nota !== 'all') filtered = filtered.filter(a=>sinTildes(a.comentario).includes(panelState.nota));
 
   const total = filtered.length || 1;
   const hembras = filtered.filter(a=>a.sexo==='H').length;
   const machos = filtered.filter(a=>a.sexo==='M').length;
-  const anyFilterOn = panelState.estado!=='all' || panelState.sexo!=='all' || panelState.raza!=='all' || panelState.coi!=='all' || panelState.calif!=='all';
+  const anyFilterOn = panelState.estado!=='all' || panelState.sexo!=='all' || panelState.raza!=='all' || panelState.coi!=='all' || panelState.calif!=='all' || panelState.nota!=='all';
 
   const coiList = filtered.map(a=>({nombre:a.nombre, f:inbreeding(a.nombre)}));
   const avgF = coiList.length ? coiList.reduce((s,x)=>s+x.f,0)/coiList.length : 0;
@@ -2624,10 +2630,23 @@ document.getElementById('panelCalifFilter').addEventListener('click', e=>{
     renderPanel();
   }
 });
+// Al elegir una anotación se pasa a «Todo el hato», para que salgan también
+// los inactivos; después se puede acotar con los demás filtros.
+document.getElementById('panelNotaFilter').addEventListener('click', e=>{
+  if(e.target.classList.contains('pill')){
+    document.querySelectorAll('#panelNotaFilter .pill').forEach(p=>p.classList.toggle('on', p===e.target));
+    panelState.nota = e.target.dataset.nota;
+    if(panelState.nota !== 'all'){
+      panelState.estado = 'all';
+      document.querySelectorAll('#panelEstadoFilter .pill').forEach(p=>p.classList.toggle('on', p.dataset.estado==='all'));
+    }
+    renderPanel();
+  }
+});
 document.getElementById('panelResetFilters').addEventListener('click', ()=>{
-  panelState = {estado:'ACTIVO', sexo:'all', raza:'all', coi:'all', calif:'all'};
+  panelState = {estado:'ACTIVO', sexo:'all', raza:'all', coi:'all', calif:'all', nota:'all'};
   document.querySelectorAll('#panelEstadoFilter .pill').forEach(p=> p.classList.toggle('on', p.dataset.estado==='ACTIVO'));
-  ['panelSexoFilter','panelRazaFilter','panelCoiFilter','panelCalifFilter'].forEach(id=>{
+  ['panelSexoFilter','panelRazaFilter','panelCoiFilter','panelCalifFilter','panelNotaFilter'].forEach(id=>{
     document.querySelectorAll(`#${id} .pill`).forEach((p,i)=> p.classList.toggle('on', i===0));
   });
   renderPanel();
