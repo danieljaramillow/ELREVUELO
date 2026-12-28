@@ -120,6 +120,20 @@ p.view-desc{margin:0 0 22px;color:var(--cuero-700);font-size:13.5px;max-width:76
 .stat-card .n{font-family:var(--serif);font-size:30px;color:var(--cuero-900);}
 .stat-card .l{font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--cuero-700);margin-top:2px;}
 
+/* Listado de animales del filtro (Panel General) */
+.pl-lista{overflow:hidden;margin-bottom:26px;}
+.pl-item{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:12px 16px;border:0;border-bottom:1px solid var(--linea);background:none;font-family:var(--sans);text-align:left;color:var(--tinta);cursor:pointer;}
+.pl-item:last-child{border-bottom:0;}
+.pl-item:hover,.pl-item:focus-visible{background:var(--crema-2);}
+.pl-txt{flex:1;min-width:0;}
+.pl-nom{display:block;font-weight:700;font-size:13.5px;color:var(--cuero-900);}
+.pl-sub{display:block;font-size:12px;color:var(--cuero-700);margin-top:2px;overflow-wrap:anywhere;}
+.pl-der{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11.5px;color:var(--cuero-700);}
+.pl-der b{color:var(--cuero-900);}
+.pl-vacio{padding:26px 16px;text-align:center;font-size:13px;color:var(--cuero-700);}
+button.stat-card{font-family:inherit;text-align:left;cursor:pointer;}
+.pl-ir{font-size:12.5px;font-weight:700;color:var(--cuero-800);text-decoration:underline;margin-top:8px;}
+
 /* ---------- Filtros / toolbar ---------- */
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
 .toolbar input[type=text], .toolbar select{
@@ -776,6 +790,9 @@ html.app body{padding-top:env(safe-area-inset-top,0px)}
       <button class="btn ghost" id="panelResetFilters">Restablecer todos los filtros ×</button>
     </div>
     <div class="stat-grid" id="panelStats"></div>
+
+    <div class="section-label" id="panelListaTitulo" style="scroll-margin-top:70px;">Animales de este filtro</div>
+    <div class="card pl-lista" id="panelLista"></div>
 
     <div class="section-label" style="margin-top:22px;">Calificaciones por características</div>
     <p style="font-size:12.5px;color:var(--cuero-700);margin-top:-4px;">Basado en los <span id="perfCount">—</span> animales de este filtro con calificación individual registrada en tu Excel (columnas Pulimento, Elasticidad, Manos, Rapidez, Temperamento, Brío, Carácter, Conformación, Tamaño, Aplomos).</p>
@@ -2331,6 +2348,31 @@ function barChartSVG(items, opts={}){
   </svg>`;
 }
 
+// Listado de los animales que cumplen los filtros: activos arriba, luego
+// inactivos y referencia; al tocar uno se abre su ficha.
+function renderPanelLista(animales){
+  const filas = animales.slice().sort((a,b)=> nivelAnimal(a)-nivelAnimal(b) || (a.nombre||'').localeCompare(b.nombre||''));
+  document.getElementById('panelListaTitulo').textContent = `Animales de este filtro (${filas.length})`;
+  let grupo = -1;
+  document.getElementById('panelLista').innerHTML = filas.map(a=>{
+    const niv = nivelAnimal(a);
+    const titulo = niv!==grupo ? `<div class="grupo-lista g${niv}">${GRUPOS_LISTA[niv]} (${filas.filter(x=>nivelAnimal(x)===niv).length})</div>` : '';
+    grupo = niv;
+    const f = inbreeding(a.nombre), col = coiColors[coiTag(f).cls];
+    const datos = [a.raza, a.fecha_nac ? ageLabel(a.fecha_nac) : ''].filter(Boolean).join(' · ');
+    const padres = (a.padre || a.madre) ? `${a.padre||'—'} × ${a.madre||'—'}` : '';
+    return titulo + `<button type="button" class="pl-item" data-name="${escHtml(a.nombre)}">
+      <span class="sex-badge ${a.sexo||'na'}">${a.sexo||'·'}</span>
+      <span class="pl-txt"><span class="pl-nom">${escHtml(a.nombre)}</span>${datos?`<span class="pl-sub">${escHtml(datos)}</span>`:''}${padres?`<span class="pl-sub">${escHtml(padres)}</span>`:''}</span>
+      <span class="pl-der"><span class="status-chip" style="background:${col.bg};color:${col.fg};">F ${pct(f)}</span>${a.calif_final!=null?`<span>Calif. <b>${nota(a.calif_final)}</b></span>`:''}</span>
+    </button>`;
+  }).join('') || '<div class="pl-vacio">Ningún animal cumple estos filtros.</div>';
+}
+document.getElementById('panelLista').addEventListener('click', e=>{
+  const it = e.target.closest('.pl-item');
+  if(it){ openFicha(it.dataset.name); window.scrollTo(0,0); }
+});
+
 function renderPanel(){
   // heroStats (encabezado) siempre refleja el hato completo, sin filtrar
   const totalAll = RAW.length;
@@ -2361,13 +2403,15 @@ function renderPanel(){
   const withPedigree = filtered.filter(a=>a.padre && a.madre).length;
 
   document.getElementById('panelStats').innerHTML = `
-    <div class="card stat-card"><div class="n">${filtered.length}</div><div class="l">${anyFilterOn ? 'Total en el filtro' : 'Total registrado'}</div></div>
+    <button type="button" class="card stat-card" onclick="document.getElementById('panelListaTitulo').scrollIntoView({behavior:'smooth'})"><div class="n">${filtered.length}</div><div class="l">${anyFilterOn ? 'Total en el filtro' : 'Total registrado'}</div><div class="pl-ir">Ver listado ↓</div></button>
     <div class="card stat-card"><div class="n">${hembras}</div><div class="l">Hembras</div></div>
     <div class="card stat-card"><div class="n">${machos}</div><div class="l">Machos</div></div>
     <div class="card stat-card"><div class="n">${withPedigree}</div><div class="l">Con padre y madre registrados</div></div>
     <div class="card stat-card"><div class="n">${pct(avgF)}</div><div class="l">F promedio ${anyFilterOn ? 'del filtro' : 'del hato'}</div></div>
     <div class="card stat-card"><div class="n">${PEDIGREE_INDEX.length}</div><div class="l">Individuos en la base de pedigrí</div></div>
   `;
+
+  renderPanelLista(filtered);
 
   // --- Gráfico de consanguinidad por categoría (barras, coloreadas por riesgo) ---
   const buckets = {ok:0, mid:0, high:0, crit:0};
