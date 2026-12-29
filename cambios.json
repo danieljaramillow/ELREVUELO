@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-28T18:20:32.000Z",
+ "actualizado": "2026-12-29T17:46:24.000Z",
  "animales": {
   "TRUEQUE DEL REVUELO": {
    "nombre": "TRUEQUE DEL REVUELO",
@@ -113,6 +113,90 @@
     "calif_final": null
    },
    "ts": 1798482032850
+  },
+  "VEREDICTO DE POTRERO CHICO": {
+   "nombre": "VEREDICTO DE POTRERO CHICO",
+   "estado": "referencia",
+   "campos": {
+    "fecha_nac": null,
+    "raza": "P4",
+    "sexo": "M",
+    "padre": "PICASSO DE LA ILUSION",
+    "madre": "FLOR DEL VINO DE POTRERO CHICO",
+    "activo": null,
+    "registro": null,
+    "comentario": null,
+    "pulimento": null,
+    "elasticidad": null,
+    "manos": null,
+    "rapidez": null,
+    "temp": null,
+    "brio": null,
+    "caract": null,
+    "conf_rasgo": null,
+    "tamano": null,
+    "aplomo": null,
+    "calif_conf": null,
+    "calif_paso": null,
+    "calif_final": null
+   },
+   "ts": 1798566384245
+  },
+  "FLOR DEL VINO DE POTRERO CHICO": {
+   "nombre": "FLOR DEL VINO DE POTRERO CHICO",
+   "estado": "referencia",
+   "campos": {
+    "fecha_nac": null,
+    "raza": "P4",
+    "sexo": "H",
+    "padre": "VINO GRIEGO DE SANTA MARIA",
+    "madre": "FLOR LIMEÑA DE VUELTA GANDE",
+    "activo": null,
+    "registro": null,
+    "comentario": null,
+    "pulimento": null,
+    "elasticidad": null,
+    "manos": null,
+    "rapidez": null,
+    "temp": null,
+    "brio": null,
+    "caract": null,
+    "conf_rasgo": null,
+    "tamano": null,
+    "aplomo": null,
+    "calif_conf": null,
+    "calif_paso": null,
+    "calif_final": null
+   },
+   "ts": 1798566384245
+  },
+  "VINO GRIEGO DE SANTA MARIA": {
+   "nombre": "VINO GRIEGO DE SANTA MARIA",
+   "estado": "referencia",
+   "campos": {
+    "fecha_nac": null,
+    "raza": "P4",
+    "sexo": "M",
+    "padre": "FIRMAMENTO DE AGUALINDA",
+    "madre": "AMOR DE MUJER DE LA LUISA",
+    "activo": null,
+    "registro": null,
+    "comentario": null,
+    "pulimento": null,
+    "elasticidad": null,
+    "manos": null,
+    "rapidez": null,
+    "temp": null,
+    "brio": null,
+    "caract": null,
+    "conf_rasgo": null,
+    "tamano": null,
+    "aplomo": null,
+    "calif_conf": null,
+    "calif_paso": null,
+    "calif_final": null
+   },
+   "ts": 1798566384245
   }
  }
 }
